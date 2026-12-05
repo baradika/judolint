@@ -162,6 +162,11 @@ def test_review_requires_candidate(client):
     assert response.status_code == 404
 
 
+def test_analyze_requires_candidate(client):
+    response = client.post("/api/v1/candidates/999/analyze", json={"force": False})
+    assert response.status_code == 404
+
+
 def test_evidence_endpoint(client, session):
     candidate, _ = seed_candidate(session)
     detail = client.get(f"/api/v1/candidates/{candidate.id}").json()

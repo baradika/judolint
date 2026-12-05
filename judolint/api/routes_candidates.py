@@ -170,18 +170,27 @@ async def analyze_candidate(
     candidate_id: int,
     payload: AnalyzeRequest,
     services=Depends(get_services),
-    session: Session = Depends(get_session),
     _auth: None = Depends(require_auth),
 ) -> ClassificationOut:
-    candidate = session.get(Candidate, candidate_id)
-    if candidate is None:
+    from ..db import get_session_factory
+
+    def run_analysis():
+        session = get_session_factory()()
+        try:
+            candidate = session.get(Candidate, candidate_id)
+            if candidate is None:
+                return None
+            classification = analyze_candidate_now(services, session, candidate, payload.force)
+            session.commit()
+            session.refresh(classification)
+            return ClassificationOut.model_validate(classification)
+        finally:
+            session.close()
+
+    result = await run_in_threadpool(run_analysis)
+    if result is None:
         raise HTTPException(status_code=404, detail="kandidat tidak ditemukan")
-    classification = await run_in_threadpool(
-        analyze_candidate_now, services, session, candidate, payload.force
-    )
-    session.commit()
-    session.refresh(classification)
-    return ClassificationOut.model_validate(classification)
+    return result
 
 
 @router.post("/{candidate_id}/review", response_model=ReviewOut)
