@@ -159,3 +159,45 @@ def test_pipeline_scrape_disabled(session, settings):
 
     assert session.query(Candidate).count() == 1
     assert session.query(ScrapedPage).count() == 0
+
+
+class MetadataDiscovery:
+    def run(self, queries, provider_names, max_results, on_result=None, should_stop=None):
+        if on_result:
+            on_result(
+                SearchResult(
+                    "tavily",
+                    queries[0],
+                    "Slot Gacor Maxwin",
+                    "https://gacor.test/",
+                    "Situs judi online deposit QRIS dan withdraw setiap hari",
+                    0.5,
+                    1,
+                )
+            )
+        return DiscoveryOutcome(results=[], provider_errors=[])
+
+
+class EmptyCrawler:
+    def crawl(self, url, max_pages=None, max_depth=None, render=True, should_stop=None):
+        return []
+
+
+def test_pipeline_metadata_fallback(session, settings):
+    from tests.test_classifier import FakeAllowance
+
+    services = FakeServices(settings, MetadataDiscovery(), EmptyCrawler(), FakeAllowance(available=False))
+    job = make_job(session, query_limit=1)
+    pipeline = DiscoveryPipeline(services, session)
+    pipeline.run(job, control=lambda: None, progress=lambda message: None)
+    session.commit()
+
+    candidate = session.query(Candidate).one()
+    classification = (
+        session.query(Classification)
+        .filter_by(candidate_id=candidate.id, is_current=True)
+        .one()
+    )
+    assert classification.classification == ClassificationLabel.HIGH_CONFIDENCE_GAMBLING
+    assert classification.source == "rules"
+    assert any(item.kind == "search_result" for item in session.query(Evidence).all())

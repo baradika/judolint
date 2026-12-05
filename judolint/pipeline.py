@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 from datetime import datetime, timezone
+from types import SimpleNamespace
 
 from sqlalchemy import select
 
@@ -19,6 +21,7 @@ from .models import (
     CandidateSource,
     Classification,
     DiscoveredURL,
+    Evidence,
     ScrapedPage,
     SearchQuery,
 )
@@ -145,7 +148,7 @@ class DiscoveryPipeline:
                 self.session.rollback()
                 stats["failed_urls"] += 1
                 job.stats = stats
-                self.session.flush()
+                self.session.commit()
 
     def _process_candidate(self, candidate_id, classifier, stats, analyze, max_pages, max_depth, render):
         candidate = self.session.get(Candidate, candidate_id)
@@ -153,7 +156,7 @@ class DiscoveryPipeline:
             return
         pages = self._scrape_candidate(candidate, max_pages, max_depth, render)
         if not pages:
-            stats["failed_urls"] += 1
+            self._process_metadata(candidate, classifier, stats, analyze)
             return
         stats["scraped_pages"] += len(pages)
         primary = pages[0]
@@ -168,25 +171,61 @@ class DiscoveryPipeline:
                     stats["ai_classifications"] += 1
             else:
                 stats["rule_classifications"] += 1
+            self.session.commit()
             self._capture_screenshot(candidate, primary, classification)
-        self.session.flush()
+        self.session.commit()
+
+    def _process_metadata(self, candidate, classifier, stats, analyze) -> None:
+        text = "\n".join(
+            f"{source.title or ''} {source.snippet or ''}".strip()
+            for source in candidate.sources
+        ).strip()
+        rule = analyze_text(text)
+        if not (analyze and rule.score > 0):
+            stats["failed_urls"] += 1
+            return
+        page_hash = hashlib.sha256(text.encode("utf-8", errors="ignore")).hexdigest()
+        self.session.add(
+            Evidence(
+                candidate_id=candidate.id,
+                page_id=None,
+                kind="search_result",
+                excerpt=text[:1000],
+                source_url=candidate.fetch_url,
+                matched_keywords=[item["term"] for item in rule.matched_indicators],
+                indicator_categories=rule.categories,
+                content_hash=page_hash,
+                analysis_version=ANALYSIS_VERSION,
+            )
+        )
+        page = SimpleNamespace(
+            text_content=text,
+            title="",
+            meta_description="",
+            content_hash=page_hash,
+            final_url=candidate.fetch_url,
+        )
+        classification = classifier.process(candidate, page, rule=rule, allow_ai=False)
+        if classification.source == "ai":
+            stats["ai_classifications"] += 1
+        else:
+            stats["rule_classifications"] += 1
 
     def _needs_processing(self, candidate_id: int, analyze: bool) -> bool:
-        """Process a candidate with no page yet, or without a current classification."""
-        has_page = self.session.execute(
-            select(ScrapedPage.id).where(ScrapedPage.candidate_id == candidate_id).limit(1)
-        ).first()
-        if has_page is None:
-            return True
-        if not analyze:
-            return False
         current = self.session.execute(
             select(Classification.id).where(
                 Classification.candidate_id == candidate_id,
                 Classification.is_current.is_(True),
             ).limit(1)
         ).first()
-        return current is None
+        if current is not None:
+            return False
+        has_page = self.session.execute(
+            select(ScrapedPage.id).where(ScrapedPage.candidate_id == candidate_id).limit(1)
+        ).first()
+        if has_page is None:
+            return True
+        return analyze
 
     def _persist_queries(self, generated) -> list[SearchQuery]:
         rows: list[SearchQuery] = []

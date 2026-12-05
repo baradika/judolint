@@ -167,7 +167,7 @@ class Classifier:
         paused, reason = pause_decision(info, model, source)
         return model, source, (reason if paused else None)
 
-    def process(self, candidate, page, rule: RuleResult | None = None, force: bool = False):
+    def process(self, candidate, page, rule: RuleResult | None = None, force: bool = False, allow_ai: bool = True):
         from ..models import ClassificationCache
 
         if page is None:
@@ -201,7 +201,7 @@ class Classifier:
             )
 
         model, source, pause_reason = self.current_model()
-        ai_justified = rule.score >= self.settings.ai_min_rule_score
+        ai_justified = allow_ai and rule.score >= self.settings.ai_min_rule_score
 
         if ai_justified and model and not pause_reason:
             cached = self._cache_lookup(ClassificationCache, candidate.normalized_url, content_hash, model)
@@ -258,7 +258,7 @@ class Classifier:
             )
 
         reason = pause_reason or (
-            "sinyal judi di bawah ambang, AI dilewati untuk hemat token"
+            "AI dilewati untuk hemat token atau sinyal di bawah ambang"
             if not ai_justified
             else None
         )
