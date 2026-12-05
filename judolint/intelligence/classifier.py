@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select
 
 from ..config import Settings
@@ -56,6 +56,22 @@ class AIClassification(BaseModel):
     missing_evidence: list[str] = Field(default_factory=list)
     false_positive_reason: str | None = None
     requires_human_review: bool = True
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize_keys(cls, data):
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        for alias, target in (
+            ("label", "classification"),
+            ("confidence", "confidence_score"),
+            ("evidence", "supporting_evidence"),
+            ("indicators", "matched_indicators"),
+        ):
+            if target not in data and alias in data:
+                data[target] = data.pop(alias)
+        return data
 
     @field_validator("classification", mode="before")
     @classmethod
@@ -278,15 +294,23 @@ class Classifier:
         )
         response = self.ai_client.chat(model, SYSTEM_PROMPT, prompt)
         try:
-            data = _extract_json(response.content)
-            parsed = AIClassification.model_validate(data)
+            parsed = AIClassification.model_validate(_extract_json(response.content))
         except Exception:
-            repair = self.ai_client.chat(
-                model, SYSTEM_PROMPT, "Return the same answer again as strict JSON only."
-            )
-            data = _extract_json(repair.content)
-            parsed = AIClassification.model_validate(data)
-            response = repair
+            try:
+                repair = self.ai_client.chat(
+                    model, SYSTEM_PROMPT, "Return the same answer again as strict JSON only."
+                )
+                parsed = AIClassification.model_validate(_extract_json(repair.content))
+                response = repair
+            except Exception as exc:  # noqa: BLE001 - malformed AI output must not crash a job
+                self._record_usage(
+                    model,
+                    cache_hit=False,
+                    success=False,
+                    tokens=(None, None),
+                    error=f"respons AI tidak valid: {exc}",
+                )
+                raise AIRequestError("bad_response", "respons AI tidak sesuai skema") from exc
         self._record_usage(
             response.model,
             cache_hit=False,

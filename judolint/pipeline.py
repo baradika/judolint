@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from datetime import datetime, timezone
 
@@ -25,6 +26,8 @@ from .normalization import InvalidURLError, normalize_url
 from .scraping.extractor import content_hash
 from .services import Services
 from .url_safety import is_safe_target
+
+logger = logging.getLogger("judolint.pipeline")
 
 
 class JobPaused(Exception):
@@ -120,34 +123,53 @@ class DiscoveryPipeline:
             self.settings, self.session, self.services.allowance, self.services.ai_client
         )
         pending = [cid for cid in candidate_ids if self._needs_processing(cid, analyze)]
+        if options.get("process_pending"):
+            extra = [
+                cid
+                for (cid,) in self.session.execute(select(Candidate.id)).all()
+                if cid not in candidate_ids and self._needs_processing(cid, analyze)
+            ]
+            pending.extend(extra)
         total = len(pending)
         for index, candidate_id in enumerate(pending, start=1):
             control()
             job.progress_message = f"scraping kandidat {index}/{total}"
             job.stats = stats
             self.session.flush()
-            candidate = self.session.get(Candidate, candidate_id)
-            if candidate is None:
-                continue
-            pages = self._scrape_candidate(candidate, max_pages, max_depth, render)
-            if not pages:
+            try:
+                self._process_candidate(candidate_id, classifier, stats, analyze, max_pages, max_depth, render)
+            except (JobPaused, JobCancelled):
+                raise
+            except Exception:  # noqa: BLE001 - one bad candidate must not abort the job
+                logger.exception("kandidat %s gagal diproses", candidate_id)
+                self.session.rollback()
                 stats["failed_urls"] += 1
-                continue
-            stats["scraped_pages"] += len(pages)
-            primary = pages[0]
-            rule = analyze_text(primary.text_content, primary.title or "", primary.meta_description or "")
-            store_content_evidence(self.session, candidate, primary, rule, ANALYSIS_VERSION)
-            if analyze:
-                classification = classifier.process(candidate, primary, rule=rule)
-                if classification.source == "ai":
-                    if getattr(classification, "was_cache_hit", False):
-                        stats["cached_classifications"] += 1
-                    else:
-                        stats["ai_classifications"] += 1
+                job.stats = stats
+                self.session.flush()
+
+    def _process_candidate(self, candidate_id, classifier, stats, analyze, max_pages, max_depth, render):
+        candidate = self.session.get(Candidate, candidate_id)
+        if candidate is None:
+            return
+        pages = self._scrape_candidate(candidate, max_pages, max_depth, render)
+        if not pages:
+            stats["failed_urls"] += 1
+            return
+        stats["scraped_pages"] += len(pages)
+        primary = pages[0]
+        rule = analyze_text(primary.text_content, primary.title or "", primary.meta_description or "")
+        store_content_evidence(self.session, candidate, primary, rule, ANALYSIS_VERSION)
+        if analyze:
+            classification = classifier.process(candidate, primary, rule=rule)
+            if classification.source == "ai":
+                if getattr(classification, "was_cache_hit", False):
+                    stats["cached_classifications"] += 1
                 else:
-                    stats["rule_classifications"] += 1
-                self._capture_screenshot(candidate, primary, classification)
-            self.session.flush()
+                    stats["ai_classifications"] += 1
+            else:
+                stats["rule_classifications"] += 1
+            self._capture_screenshot(candidate, primary, classification)
+        self.session.flush()
 
     def _needs_processing(self, candidate_id: int, analyze: bool) -> bool:
         """Process a candidate with no page yet, or without a current classification."""

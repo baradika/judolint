@@ -198,3 +198,25 @@ def test_previous_classification_marked_not_current(session):
     session.refresh(first)
     assert first.is_current is False
     assert second.is_current is True
+
+
+def test_ai_alternate_keys_coerced(session):
+    candidate = make_candidate(session)
+    page = make_page(OPERATOR_TEXT)
+    ai = FakeAI(payload={"label": "probable_gambling", "confidence": 0.6, "evidence": ["x"]})
+    classifier = make_classifier(session, ai=ai)
+    result = classifier.process(candidate, page)
+    session.flush()
+    assert result.source == "ai"
+    assert result.classification == ClassificationLabel.PROBABLE_GAMBLING
+
+
+def test_ai_invalid_schema_falls_back(session):
+    candidate = make_candidate(session)
+    page = make_page(OPERATOR_TEXT)
+    ai = FakeAI(payload={"nope": True})
+    classifier = make_classifier(session, ai=ai)
+    result = classifier.process(candidate, page)
+    session.flush()
+    assert result.source == "rules"
+    assert any("AI gagal" in item for item in result.missing_evidence)

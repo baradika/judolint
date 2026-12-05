@@ -108,6 +108,7 @@ class DiscoveryStartRequest(BaseModel):
     render: bool = True
     max_pages_per_domain: int | None = Field(default=None, ge=1, le=50)
     max_crawl_depth: int | None = Field(default=None, ge=0, le=5)
+    process_pending: bool = False
 
 
 class JobActionRequest(BaseModel):

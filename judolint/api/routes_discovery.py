@@ -71,6 +71,7 @@ def start_discovery(
             "render": payload.render,
             "max_pages_per_domain": payload.max_pages_per_domain,
             "max_crawl_depth": payload.max_crawl_depth,
+            "process_pending": payload.process_pending,
         },
         stats={},
         progress_message="dalam antrean",
