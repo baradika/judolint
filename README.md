@@ -55,6 +55,53 @@ The backend runs without external credentials. Discovery reports providers as
 unavailable, scraping and export still work with synthetic data, and
 classification falls back to the deterministic rules.
 
+## Run the discovery flow (terminal)
+
+Start the stack first, then run this flow. It needs `curl`. If `API_AUTH_TOKEN`
+is set, add `-H "Authorization: Bearer <token>"` to every POST below.
+
+```bash
+# 1. start the stack
+./run.sh full
+
+# 2. start a discovery job and capture its id
+JOB=$(curl -s -X POST http://127.0.0.1:8000/api/v1/discovery/start \
+  -H 'content-type: application/json' \
+  -d '{"providers":["tavily","searxng"],"categories":["curated","slang","transaction","direct"],"query_limit":20,"max_results":5,"scrape":true,"analyze":true,"render":true,"process_pending":true}' \
+  | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
+
+# 3. poll until state is COMPLETED (or FAILED)
+curl -s http://127.0.0.1:8000/api/v1/jobs/$JOB
+
+# 4. list candidates that look like gambling
+curl -s "http://127.0.0.1:8000/api/v1/candidates?classification=HIGH_CONFIDENCE_GAMBLING&limit=50"
+curl -s "http://127.0.0.1:8000/api/v1/candidates?classification=PROBABLE_GAMBLING&limit=50"
+curl -s "http://127.0.0.1:8000/api/v1/candidates?classification=AFFILIATE_OR_PROMOTION&limit=50"
+
+# 5. inspect one candidate with its evidence
+curl -s http://127.0.0.1:8000/api/v1/candidates/45
+
+# 6. approve a candidate
+curl -s -X POST http://127.0.0.1:8000/api/v1/candidates/45/review \
+  -H 'content-type: application/json' \
+  -d '{"decision":"APPROVED","reviewer":"you","notes":"clear evidence"}'
+
+# 7. export the approved URLs
+curl -s -X POST http://127.0.0.1:8000/api/v1/exports/generate
+cat output/submission_ready.txt
+```
+
+Notes:
+
+- `process_pending` also analyzes candidates that were discovered earlier but
+  never scraped, so previous results are picked up.
+- The job runs in the background. Poll `/api/v1/jobs/$JOB` until `state` becomes
+  `COMPLETED`, `FAILED`, or `CANCELLED`.
+- The free AI tier is rate limited, so large runs are slow. Prefer a few small
+  batches over one huge run.
+- Only candidates you `APPROVED` end up in `submission_ready.txt`.
+- To start over, run `./run.sh down`, delete `data/judolint.db`, then `./run.sh`.
+
 ## Tests
 
 ```bash
