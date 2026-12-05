@@ -25,6 +25,9 @@ if [ ! -f .env ]; then
   echo ".env dibuat dari .env.example. Isi kredensial bila perlu."
 fi
 
+APP_PORT="$(grep -E '^APP_PORT=' .env | tail -1 | cut -d= -f2 | tr -d '"[:space:]')"
+APP_PORT="${APP_PORT:-8000}"
+
 set_env() {
   key="$1"
   value="$2"
@@ -71,13 +74,13 @@ docker compose "${PROFILE_ARGS[@]}" up --build -d "${RECREATE_ARGS[@]}"
 
 echo "Menunggu backend siap..."
 for _ in $(seq 1 30); do
-  if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
+  if curl -fsS "http://127.0.0.1:${APP_PORT}/health" >/dev/null 2>&1; then
     break
   fi
   sleep 1
 done
 
 echo
-echo "Backend : http://127.0.0.1:8000"
-echo "Swagger : http://127.0.0.1:8000/docs"
-echo "Health  : $(curl -s http://127.0.0.1:8000/health || echo 'belum siap, cek: ./run.sh logs')"
+echo "Backend : http://127.0.0.1:${APP_PORT}"
+echo "Swagger : http://127.0.0.1:${APP_PORT}/docs"
+echo "Health  : $(curl -s "http://127.0.0.1:${APP_PORT}/health" || echo 'belum siap, cek: ./run.sh logs')"

@@ -6,7 +6,7 @@ import os
 from contextlib import contextmanager
 from typing import Iterator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -19,6 +19,14 @@ class Base(DeclarativeBase):
 
 _engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
+
+
+def _enable_sqlite_concurrency(dbapi_connection, _record) -> None:
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA journal_mode=WAL")
+    cursor.execute("PRAGMA busy_timeout=30000")
+    cursor.execute("PRAGMA synchronous=NORMAL")
+    cursor.close()
 
 
 def _ensure_sqlite_directory(url: str) -> None:
@@ -35,8 +43,11 @@ def _ensure_sqlite_directory(url: str) -> None:
 def configure_database(url: str, echo: bool = False) -> Engine:
     global _engine, _session_factory
     _ensure_sqlite_directory(url)
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+    is_sqlite = url.startswith("sqlite")
+    connect_args = {"check_same_thread": False, "timeout": 30} if is_sqlite else {}
     _engine = create_engine(url, echo=echo, future=True, connect_args=connect_args)
+    if is_sqlite:
+        event.listen(_engine, "connect", _enable_sqlite_concurrency)
     _session_factory = sessionmaker(
         bind=_engine, autoflush=False, autocommit=False, expire_on_commit=False
     )

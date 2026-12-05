@@ -38,7 +38,8 @@ Other modes:
 ./run.sh down     # stop everything
 ```
 
-Without Docker (Python 3.11+):
+Without Docker (Python 3.11+), and to pick a different port, change the
+`--port` value:
 
 ```bash
 python3 -m venv .venv
@@ -47,6 +48,10 @@ cp .env.example .env
 .venv/bin/python -m scripts.init_db
 .venv/bin/uvicorn judolint.main:app --host 127.0.0.1 --port 8000
 ```
+
+For Docker, set `APP_PORT` in `.env` (for example `APP_PORT=9000`) and run
+`./run.sh` again. The container still listens on 8000 internally; `APP_PORT` is
+the host port.
 
 Swagger UI is at `http://127.0.0.1:8000/docs`, health check at
 `http://127.0.0.1:8000/health`.
