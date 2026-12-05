@@ -9,15 +9,19 @@ di akar proyek dan `.venv` sudah siap (lihat `docs/LOCAL_SETUP.md`).
 .venv/bin/python -m pytest -q
 ```
 
-Hasil saat ini: 147 passed, 4 skipped. Empat test yang di-skip adalah test live
-yang butuh kredensial atau Obscura. Test live tidak pernah dihitung lulus bila
-hanya memakai mock.
+Hasil saat ini: 153 passed, 4 deselected. Test live dikecualikan dari jalannya
+test default lewat konfigurasi `addopts = "-m 'not live'"`.
 
-Test live:
+Test live membaca kredensial dari `.env` (atau environment) dan dijalankan terpisah:
 
 ```bash
-TAVILY_API_KEY=xxx TOKENHARBOR_API_KEY=yyy .venv/bin/python -m pytest -m live -q
+.venv/bin/python -m pytest -m live -q
 ```
+
+Hasil saat ini dengan `.env` terisi: 3 passed, 1 skipped. Yang lulus adalah
+Tavily, allowance Token Harbor, dan DeepSeek. Yang di-skip adalah rendering
+Obscura karena CDP belum berjalan. Test live tidak pernah dihitung lulus bila
+hanya memakai mock.
 
 Fixture HTML sintetis ada di `tests/fixtures/`. Tidak ada temuan judi nyata yang
 dipakai sebagai bukti fungsionalitas.

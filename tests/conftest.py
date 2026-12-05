@@ -11,9 +11,11 @@ os.environ.setdefault("APP_ENV", "test")
 os.environ["DATABASE_URL"] = f"sqlite:///{_TMP}/test.db"
 os.environ["WORKER_ENABLED"] = "false"
 os.environ["RENDER_ENABLED"] = "false"
-os.environ.setdefault("TAVILY_API_KEY", "")
-os.environ.setdefault("SEARXNG_BASE_URL", "")
-os.environ.setdefault("TOKENHARBOR_API_KEY", "")
+# Force provider credentials empty so unit tests never depend on a local .env.
+# Live integration tests read .env directly instead (see test_live_integrations).
+os.environ["TAVILY_API_KEY"] = ""
+os.environ["SEARXNG_BASE_URL"] = ""
+os.environ["TOKENHARBOR_API_KEY"] = ""
 os.environ["EVIDENCE_DIR"] = f"{_TMP}/evidence"
 os.environ["OUTPUT_DIR"] = f"{_TMP}/output"
 os.environ["REQUEST_DELAY"] = "0"

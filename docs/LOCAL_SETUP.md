@@ -35,9 +35,9 @@ Isi nilai yang diperlukan. Ringkasan variabel penting:
 | `DATABASE_URL` | Lokasi SQLite, default `sqlite:///./data/judolint.db` |
 | `TAVILY_API_KEY` | Kunci Tavily. Kosong membuat Tavily tidak tersedia |
 | `SEARXNG_BASE_URL` | URL instance SearXNG yang Anda kendalikan, dengan output JSON aktif |
-| `TOKENHARBOR_BASE_URL` | Default `https://tokenharbor.ai/v1` |
+| `TOKENHARBOR_BASE_URL` | Default `https://tokenharbor.ai/v1` (Token Harbor, bukan endpoint DeepSeek resmi) |
 | `TOKENHARBOR_API_KEY` | Satu Universal API key Token Harbor |
-| `TOKENHARBOR_MODEL` | Kosongkan agar model free dipilih otomatis. Isi hanya untuk memaksa satu model free |
+| `TOKENHARBOR_MODEL` | Kosongkan agar model free dipilih otomatis. Isi hanya untuk memaksa satu model free. Akhiran `:free` boleh ada atau tidak, karena pencocokan toleran |
 | `OBSCURA_CDP_URL` | Default `ws://127.0.0.1:9222` |
 | `RENDER_ENABLED` | `true` atau `false` untuk rendering JavaScript |
 | `API_AUTH_TOKEN` | Bila diisi, semua endpoint yang mengubah data butuh Bearer token |

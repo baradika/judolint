@@ -97,6 +97,12 @@ class DeepSeekClient:
             if response.status_code in (401, 403):
                 raise AIRequestError("auth", f"kredensial ditolak ({response.status_code})")
 
+            if response.status_code == 402:
+                raise AIRequestError(
+                    "payment_required",
+                    "model tidak dapat dipanggil pada free tier (402)",
+                )
+
             if response.status_code >= 500:
                 last_error = AIRequestError("server", f"provider error {response.status_code}")
                 if attempt >= self.settings.ai_max_retries:

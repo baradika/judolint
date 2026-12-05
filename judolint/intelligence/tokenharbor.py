@@ -33,6 +33,14 @@ class AllowanceError(RuntimeError):
         self.kind = kind
 
 
+def _base_model_id(model_id: str) -> str:
+    return model_id[:-5] if model_id.endswith(":free") else model_id
+
+
+def _free_id(model_id: str) -> str:
+    return model_id if model_id.endswith(":free") else f"{model_id}:free"
+
+
 @dataclass
 class AllowanceInfo:
     available: bool = False
@@ -54,7 +62,9 @@ class AllowanceInfo:
 
     @property
     def free_models(self) -> list[str]:
-        return [model for model in self.models if model.endswith(":free")]
+        # The free-tier endpoint lists the models the key may call for free.
+        # Callable free ids carry a ":free" suffix, which some responses omit.
+        return [_free_id(model) for model in self.models if model]
 
 
 def allowance_endpoint(base_url: str) -> str:
@@ -64,17 +74,36 @@ def allowance_endpoint(base_url: str) -> str:
 
 
 def select_deepseek_free_model(models: list[str], configured: str = "") -> tuple[str | None, str]:
-    free = [model for model in models if model.endswith(":free")]
+    """Pick the callable free model id from the current allowance list.
+
+    The free-tier endpoint is authoritative for which models the key may call.
+    The callable id carries a ``:free`` suffix; some allowance responses list the
+    models without it, so the suffix is added when missing.
+    """
+    candidates: list[str] = []
+    seen: set[str] = set()
+    for model in models:
+        if not model:
+            continue
+        candidate = _free_id(model)
+        if candidate not in seen:
+            seen.add(candidate)
+            candidates.append(candidate)
+
+    by_base = {_base_model_id(model): model for model in candidates}
+
     if configured:
-        if configured in free:
-            return configured, "configured"
+        match = by_base.get(_base_model_id(configured))
+        if match is not None:
+            return match, "configured"
         return None, "configured_unavailable"
-    deepseek = [model for model in free if "deepseek" in model.lower()]
+
+    deepseek = [model for model in candidates if "deepseek" in model.lower()]
     if deepseek:
-        preferred = [m for m in deepseek if "flash" in m.lower()]
+        preferred = [model for model in deepseek if "flash" in model.lower()]
         return (preferred or deepseek)[0], "allowance"
-    if free:
-        return free[0], "allowance_non_deepseek"
+    # Only DeepSeek is used. Switching to another provider's free model would be
+    # a silent provider change, which is not allowed.
     return None, "none"
 
 

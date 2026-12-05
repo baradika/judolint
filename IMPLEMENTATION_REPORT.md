@@ -50,12 +50,17 @@ Backend lengkap, dibagi per modul:
 
 | Integrasi | Status | Catatan |
 |---|---|---|
-| Tavily Search API | TERVERIFIKASI DENGAN MOCK | Parsing, error, retry 429, dan timeout diuji. Tidak ada `TAVILY_API_KEY`, jadi panggilan nyata belum dijalankan |
-| SearXNG | TERVERIFIKASI DENGAN MOCK | Dukungan instance yang dikendalikan user, format JSON, penanganan 403 |
-| Token Harbor allowance | TERVERIFIKASI SEBAGIAN | Endpoint `GET /api/cli/free-tier` dapat dijangkau (mengembalikan 401 tanpa kunci). Parsing respons diuji dengan mock. Panggilan nyata belum dijalankan karena tidak ada kunci |
-| DeepSeek lewat Token Harbor | TERVERIFIKASI DENGAN MOCK | Bentuk chat completions, retry 429, timeout, auth diuji. Panggilan nyata belum dijalankan |
+| Tavily Search API | TERVERIFIKASI LIVE | Pencarian nyata dijalankan dan mengembalikan hasil. Parsing, error, retry 429, dan timeout juga diuji dengan mock |
+| SearXNG | TERVERIFIKASI DENGAN MOCK | Dukungan instance yang dikendalikan user, format JSON, penanganan 403. Belum ada instance untuk uji live |
+| Token Harbor allowance | TERVERIFIKASI LIVE | `GET /api/cli/free-tier` mengembalikan 200 dengan daftar model dan status allowance |
+| DeepSeek lewat Token Harbor | TERVERIFIKASI LIVE | Panggilan `chat/completions` ke model free berhasil. Bentuk respons, token usage, retry 429, timeout, dan auth diuji |
 | Obscura CDP | BELUM TERVERIFIKASI | Binary Obscura tidak terpasang dan endpoint CDP tidak berjalan. Integrasi Playwright `connect_over_cdp` ditulis sesuai dokumentasi resmi. Static scraping sudah terbukti jalan |
 | SQLite | TERVERIFIKASI | Skema dibuat dan dipakai pada test dan server nyata |
+
+Catatan penting dari pengujian live: endpoint allowance dapat mengembalikan daftar
+`models` tanpa akhiran `:free`, tetapi id yang dapat dipanggil pada free tier
+memerlukan akhiran `:free`. Seleksi model menambahkan akhiran tersebut saat
+diperlukan dan mencocokkan id yang dikonfigurasi secara toleran.
 
 Backend tidak membutuhkan OpenCode saat runtime. Tidak ada ketergantungan MCP.
 
@@ -78,12 +83,22 @@ pelacakan sudah berfungsi dan diuji dengan mock.
 
 ## Hasil Testing
 
+Test unit (live dikecualikan secara default):
+
 ```text
 .venv/bin/python -m pytest -q
-147 passed, 4 skipped in 2.43s
+153 passed, 4 deselected in 4.49s
 ```
 
-Empat test yang di-skip adalah test live yang memerlukan kredensial atau Obscura.
+Test live (kredensial nyata tersedia):
+
+```text
+.venv/bin/python -m pytest -m live -q
+3 passed, 1 skipped, 153 deselected in 4.73s
+```
+
+Yang lulus live: pencarian Tavily, allowance Token Harbor, dan panggilan
+DeepSeek. Yang di-skip: rendering Obscura karena CDP belum berjalan.
 
 Verifikasi server nyata:
 
@@ -97,6 +112,8 @@ Verifikasi server nyata:
 - `POST /api/v1/exports/generate` menghasilkan 1 URL siap submit, dan
   `GET /api/v1/exports/submission-ready?fmt=txt` mengembalikan URL tersebut.
 - `scripts.seed_demo` menghasilkan contoh submission dan dossier di `examples/`.
+- `GET /api/v1/ai/status` dengan `.env` nyata memilih model
+  `deepseek-v4.1-flash:free` dan `paused=false`.
 
 ## Cara Menjalankan
 
@@ -138,17 +155,16 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/discovery/preview \
 
 ## Yang Belum Selesai
 
-- Verifikasi live Tavily, Token Harbor, dan DeepSeek belum dijalankan karena tidak
-  ada kredensial di lingkungan ini. Test live tersedia dan akan berjalan saat
-  kredensial diisi.
 - Rendering Obscura belum diverifikasi terhadap instance nyata karena binary dan
   endpoint CDP belum tersedia. Kodenya mengikuti dokumentasi resmi dan akan
   diuji dengan `test_live_integrations.py` saat Obscura jalan.
+- SearXNG belum diuji live karena belum ada instance. Dukungan kode dan
+  penanganan error sudah diuji dengan mock.
 - DNS pinning penuh belum diterapkan. Validasi alamat dilakukan per hop termasuk
   redirect, tetapi koneksi akhir masih memakai resolusi DNS normal. Ini celah
   DNS rebinding yang tersisa dan didokumentasikan.
 - Concurrency AI masih 1 secara default. Belum disetel lebih tinggi karena
-  allowance free kecil.
+  allowance free kecil dan rate limit free tier ketat.
 - Belum ada migrasi skema formal (hanya `create_all` yang aman untuk SQLite).
 - Belum ada rate limit pada API itu sendiri. Deployment yang menghadap publik
   harus memakai `API_AUTH_TOKEN` dan pembatasan di reverse proxy.

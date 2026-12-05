@@ -138,6 +138,43 @@ def test_select_model_none():
     assert source == "none"
 
 
+def test_select_model_without_free_suffix():
+    # The live free-tier endpoint may omit the :free suffix in the models array.
+    models = ["deepseek-v4-flash", "mimo-v2.6-flash", "mimo-v2.5", "deepseek-v4.1-flash"]
+    model, source = select_deepseek_free_model(models)
+    assert model in {"deepseek-v4-flash:free", "deepseek-v4.1-flash:free"}
+    assert source == "allowance"
+
+
+def test_configured_with_suffix_matches_plain_id():
+    model, source = select_deepseek_free_model(
+        ["deepseek-v4.1-flash"], configured="deepseek-v4.1-flash:free"
+    )
+    assert model == "deepseek-v4.1-flash:free"
+    assert source == "configured"
+
+
+def test_configured_plain_matches_suffixed_list():
+    model, source = select_deepseek_free_model(
+        ["deepseek-v4.1-flash:free"], configured="deepseek-v4.1-flash"
+    )
+    assert model == "deepseek-v4.1-flash:free"
+    assert source == "configured"
+
+
+def test_non_deepseek_free_only_pauses():
+    model, source = select_deepseek_free_model(["mimo-v2.6-flash"])
+    assert model is None
+    assert source == "none"
+
+
+def test_free_models_property_adds_suffix():
+    from judolint.intelligence.tokenharbor import AllowanceInfo
+
+    info = AllowanceInfo(models=["deepseek-v4-flash", "mimo-v2.5"])
+    assert info.free_models == ["deepseek-v4-flash:free", "mimo-v2.5:free"]
+
+
 def test_pause_when_exhausted():
     info = service_with(lambda request: httpx.Response(200, json={**SAMPLE, "exhausted": True})).status(force=True)
     paused, reason = pause_decision(info, "deepseek-v4.1-flash:free", "allowance")
