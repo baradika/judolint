@@ -54,6 +54,8 @@ provider, atau kredensial Token Harbor.
 | GET | `/api/v1/evidence/{id}` | Detail evidence | tidak |
 | GET | `/api/v1/evidence/{id}/screenshot` | File screenshot | tidak |
 | GET | `/api/v1/urls` | Semua URL kandidat, filter opsional | tidak |
+| POST | `/api/v1/candidates/{id}/package` | Buat claims.json + dossier PDF | ya |
+| POST | `/api/v1/exports/packages` | Buat package untuk semua APPROVED | ya |
 | POST | `/api/v1/exports/generate` | Buat ulang export | ya |
 | GET | `/api/v1/exports/submission-ready` | Unduh daftar siap submit | tidak |
 | GET | `/api/v1/exports/history` | Riwayat export | tidak |
@@ -228,6 +230,22 @@ Respons `json`:
 ```
 
 Dengan `fmt=txt`, respons berupa teks polos, satu URL per baris.
+
+### POST /api/v1/candidates/{id}/package
+
+Buat paket submission (claims.json + dossier PDF) untuk satu kandidat.
+
+Request (semua opsional): `{ "contact": "...", "team": "...", "category_claim": "judol", "cluster": [], "tools_used": [], "ai_used": [] }`.
+
+Respons `200`:
+
+```json
+{ "seed_domain": "contoh-positif.test", "claims_path": "...", "pdf_path": "...", "claim_count": 4, "page_count": 4, "classification": "HIGH_CONFIDENCE_GAMBLING", "analysis_version": "2026.12.1" }
+```
+
+### POST /api/v1/exports/packages
+
+Buat paket untuk semua kandidat berstatus `APPROVED`. Respons: array objek seperti di atas.
 
 ### GET /api/v1/exports/submission-ready
 

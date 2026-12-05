@@ -28,6 +28,8 @@ Prefix: `/api/v1`
 | GET | `/api/v1/evidence/{id}` | - | Evidence |
 | GET | `/api/v1/evidence/{id}/screenshot` | - | PNG |
 | GET | `/api/v1/urls` | classification, review_status, positive_only, fmt, limit | daftar URL |
+| POST | `/api/v1/candidates/{id}/package` | PackageRequest | claims.json + dossier PDF |
+| POST | `/api/v1/exports/packages` | - | package untuk semua APPROVED |
 | POST | `/api/v1/exports/generate` | - | ExportResponse |
 | GET | `/api/v1/exports/submission-ready` | fmt=txt\|csv | File |
 | GET | `/api/v1/exports/history` | limit | ExportHistory[] |
@@ -48,6 +50,9 @@ JobActionRequest        { job_id: string }
 ReviewRequest           { decision: "APPROVED"|"REJECTED"|"INSUFFICIENT_EVIDENCE",
                           reviewer: string = "reviewer", notes: string|null }
 AnalyzeRequest          { force: bool = false }
+PackageRequest          { contact: string|null, cluster: string[], tools_used: string[]|null,
+                          ai_used: string[]|null, category_claim: string = "judol",
+                          team: string|null, submission_id: string|null }
 ```
 
 ## Skema respons

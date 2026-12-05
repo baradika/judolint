@@ -10,9 +10,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
+from ..constants import ReviewStatus
 from ..export import SubmissionExporter
-from ..models import ExportHistory
+from ..models import Candidate, ExportHistory
 from ..schemas import ExportResponse
+from ..submission import generate_submission_package
 from .deps import get_session, require_auth
 
 router = APIRouter(prefix="/api/v1/exports", tags=["exports"])
@@ -53,6 +55,22 @@ def download_submission_ready(
     media_type = "text/plain" if fmt == "txt" else "text/csv"
     filename = os.path.basename(path)
     return FileResponse(path, media_type=media_type, filename=filename)
+
+
+@router.post("/packages")
+def generate_packages(
+    session: Session = Depends(get_session),
+    _auth: None = Depends(require_auth),
+) -> list[dict]:
+    approved = list(
+        session.execute(
+            select(Candidate).where(Candidate.review_status == ReviewStatus.APPROVED)
+        ).scalars()
+    )
+    settings = get_settings()
+    return [
+        generate_submission_package(session, settings, candidate) for candidate in approved
+    ]
 
 
 @router.get("/history")

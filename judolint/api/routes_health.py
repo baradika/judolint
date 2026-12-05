@@ -100,14 +100,20 @@ def system_status(request: Request, session: Session = Depends(get_session)) -> 
 def ai_status(request: Request, session: Session = Depends(get_session)) -> AIStatusResponse:
     settings = get_settings()
     services = get_services(request)
-    info = services.allowance.status()
 
     key_present = bool(settings.tokenharbor_api_key)
-    if key_present:
+    info = None
+    if not key_present:
+        model, source, paused, reason = None, "none", True, "Kunci API AI belum diset"
+    elif not settings.ai_allowance_check:
+        model = settings.tokenharbor_model or None
+        source = "configured"
+        paused = model is None
+        reason = None if model else "Model AI belum diset"
+    else:
+        info = services.allowance.status()
         model, source = select_deepseek_free_model(info.models, settings.tokenharbor_model)
         paused, reason = pause_decision(info, model, source)
-    else:
-        model, source, paused, reason = None, "none", True, "TOKENHARBOR_API_KEY belum diset"
 
     usage_rows = session.execute(
         select(AIUsage.cache_hit, AIUsage.success, AIUsage.input_tokens, AIUsage.output_tokens)
@@ -132,15 +138,15 @@ def ai_status(request: Request, session: Session = Depends(get_session)) -> AISt
         base_url=settings.tokenharbor_base_url,
         selected_model=model,
         model_source=source,
-        allowance_available=info.available,
-        models_enabled=info.models_enabled,
-        free_models=info.free_models,
-        exhausted=info.exhausted,
-        used_pct=info.used_pct if info.available else None,
-        reset_at=info.reset_at,
-        on_plan=info.on_plan,
-        last_checked_at=info.fetched_at,
-        last_error=info.error,
+        allowance_available=info.available if info else False,
+        models_enabled=info.models_enabled if info else True,
+        free_models=info.free_models if info else ([model] if model else []),
+        exhausted=info.exhausted if info else False,
+        used_pct=info.used_pct if info and info.available else None,
+        reset_at=info.reset_at if info else None,
+        on_plan=info.on_plan if info else False,
+        last_checked_at=info.fetched_at if info else None,
+        last_error=info.error if info else None,
         paused=paused,
         pause_reason=reason,
         usage=summary,

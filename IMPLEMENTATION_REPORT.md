@@ -51,8 +51,12 @@ Backend lengkap, dibagi per modul:
   `expand_subdomains` (enumerasi subdomain dari Certificate Transparency lewat crt.sh).
 - Klasifikasi dari metadata pencarian saat halaman tidak bisa di-scrape, dengan
   bukti `search_result`.
+- Generator paket submission sesuai Hackathon 303: `claims.json` + dossier PDF
+  ber-text-layer, memakai daftar `item_code` resmi dari `CONTEXT.md`, lewat
+  `POST /api/v1/candidates/{id}/package` dan `POST /api/v1/exports/packages`.
+- Dukungan provider AI Netra (DeepSeek uncensored) via `AI_ALLOWANCE_CHECK=false`.
 - Perbaikan konkurensi SQLite: WAL, busy_timeout, dan commit sebelum screenshot.
-- Test: 162 test lulus, 5 test live di-skip pada default.
+- Test: 165 test lulus, 5 test live di-skip pada default.
 
 ## Integrasi
 
@@ -69,6 +73,10 @@ Catatan penting dari pengujian live: endpoint allowance dapat mengembalikan daft
 `models` tanpa akhiran `:free`, tetapi id yang dapat dipanggil pada free tier
 memerlukan akhiran `:free`. Seleksi model menambahkan akhiran tersebut saat
 diperlukan dan mencocokkan id yang dikonfigurasi secara toleran.
+
+Untuk Hackathon 303, provider AI diarahkan ke Netra (`https://api.netraruntime.com/v1`,
+model `deepseek/deepseek-v4.1-flash:uncensored`) dengan `AI_ALLOWANCE_CHECK=false`.
+Token Harbor tetap didukung sebagai alternatif.
 
 Backend tidak membutuhkan OpenCode saat runtime. Tidak ada ketergantungan MCP.
 

@@ -73,9 +73,11 @@ Isi nilai yang diperlukan. Ringkasan variabel penting:
 | `DATABASE_URL` | Lokasi SQLite, default `sqlite:///./data/judolint.db` |
 | `TAVILY_API_KEY` | Kunci Tavily. Kosong membuat Tavily tidak tersedia |
 | `SEARXNG_BASE_URL` | URL instance SearXNG yang Anda kendalikan, dengan output JSON aktif |
-| `TOKENHARBOR_BASE_URL` | Default `https://tokenharbor.ai/v1` (Token Harbor, bukan endpoint DeepSeek resmi) |
-| `TOKENHARBOR_API_KEY` | Satu Universal API key Token Harbor |
-| `TOKENHARBOR_MODEL` | Kosongkan agar model free dipilih otomatis. Isi hanya untuk memaksa satu model free. Akhiran `:free` boleh ada atau tidak, karena pencocokan toleran |
+| `TOKENHARBOR_BASE_URL` | Base URL provider OpenAI-compatible. Untuk Hackathon 303 pakai Netra: `https://api.netraruntime.com/v1`. Untuk Token Harbor: `https://tokenharbor.ai/v1` |
+| `TOKENHARBOR_API_KEY` | Kunci API provider AI (Netra atau Token Harbor) |
+| `TOKENHARBOR_MODEL` | Model AI. Untuk Netra: `deepseek/deepseek-v4.1-flash:uncensored` |
+| `AI_ALLOWANCE_CHECK` | `false` untuk Netra (tanpa endpoint allowance), `true` untuk Token Harbor (pemilihan model `:free` dinamis) |
+| `CONTACT_EMAIL` | Kontak yang dicantumkan di `claims.json` |
 | `OBSCURA_CDP_URL` | Default `ws://127.0.0.1:9222` |
 | `RENDER_ENABLED` | `true` atau `false` untuk rendering JavaScript |
 | `API_AUTH_TOKEN` | Bila diisi, semua endpoint yang mengubah data butuh Bearer token |

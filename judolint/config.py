@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     tokenharbor_api_key: str = ""
     tokenharbor_model: str = ""
     allowance_refresh_seconds: int = 60
+    ai_allowance_check: bool = True
+    contact_email: str = ""
     ai_concurrency: int = 1
     ai_max_output_tokens: int = 450
     ai_content_char_limit: int = 6000

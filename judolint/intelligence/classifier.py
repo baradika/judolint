@@ -161,7 +161,12 @@ class Classifier:
     def current_model(self) -> tuple[str | None, str, str | None]:
         """Return (model, source, pause_reason). Empty reason means AI is allowed."""
         if not self.ai_client.is_configured():
-            return None, "none", "TOKENHARBOR_API_KEY belum diset"
+            return None, "none", "Kunci API AI belum diset"
+        if not self.settings.ai_allowance_check:
+            model = self.settings.tokenharbor_model
+            if not model:
+                return None, "none", "Model AI belum diset"
+            return model, "configured", None
         info = self.allowance.status()
         model, source = select_deepseek_free_model(info.models, self.settings.tokenharbor_model)
         paused, reason = pause_decision(info, model, source)

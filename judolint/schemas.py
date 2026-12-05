@@ -233,6 +233,16 @@ class AnalyzeRequest(BaseModel):
     force: bool = False
 
 
+class PackageRequest(BaseModel):
+    contact: str | None = None
+    cluster: list[str] = Field(default_factory=list)
+    tools_used: list[str] | None = None
+    ai_used: list[str] | None = None
+    category_claim: str = "judol"
+    team: str | None = None
+    submission_id: str | None = None
+
+
 class ActionResponse(BaseModel):
     ok: bool
     message: str

@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 from ..constants import ClassificationLabel, ReviewStatus
 from ..models import Candidate, Classification, Evidence, HumanReview, ScrapedPage
 from ..pipeline import analyze_candidate_now
+from ..submission import generate_submission_package
+from ..config import get_settings
 from ..schemas import (
     AnalyzeRequest,
     CandidateDetail,
@@ -18,6 +20,7 @@ from ..schemas import (
     ClassificationOut,
     EvidenceOut,
     Page,
+    PackageRequest,
     ReviewOut,
     ReviewRequest,
     ScrapedPageOut,
@@ -214,3 +217,27 @@ def review_candidate(
     session.commit()
     session.refresh(review)
     return ReviewOut.model_validate(review)
+
+
+@router.post("/{candidate_id}/package")
+def build_package(
+    candidate_id: int,
+    payload: PackageRequest,
+    session: Session = Depends(get_session),
+    _auth: None = Depends(require_auth),
+) -> dict:
+    candidate = session.get(Candidate, candidate_id)
+    if candidate is None:
+        raise HTTPException(status_code=404, detail="kandidat tidak ditemukan")
+    return generate_submission_package(
+        session,
+        get_settings(),
+        candidate,
+        contact=payload.contact,
+        cluster=payload.cluster,
+        tools_used=payload.tools_used,
+        ai_used=payload.ai_used,
+        category_claim=payload.category_claim,
+        team=payload.team,
+        submission_id=payload.submission_id,
+    )

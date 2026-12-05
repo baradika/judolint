@@ -110,6 +110,28 @@ Notes:
 - Only candidates you `APPROVED` end up in `submission_ready.txt`.
 - To start over, run `./run.sh down`, delete `data/judolint.db`, then `./run.sh`.
 
+## Submission package (Hackathon 303)
+
+The competition submission is one seed domain plus `claims.json` and a text
+dossier PDF, not a URL list. After a candidate is reviewed and approved:
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/v1/candidates/<id>/package \
+  -H 'content-type: application/json' \
+  -d '{"contact":"you@example.com","team":"Your Team","category_claim":"judol"}'
+```
+
+Files land in `output/packages/<seed_domain>/` as `claims.json` and `dossier.pdf`
+(with a text layer). Generate for every approved candidate at once:
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/v1/exports/packages
+```
+
+Item codes follow the official list in `CONTEXT.md`. Subdomains of the same
+registered domain only earn confirmation credit, so prefer distinct registered
+domains.
+
 ## Tests
 
 ```bash

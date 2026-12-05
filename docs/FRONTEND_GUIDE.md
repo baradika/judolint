@@ -110,6 +110,11 @@ Tampilkan aturan format URL kompetisi: http atau https, tanpa port, bukan alamat
 atau localhost, maksimal 300 karakter. Ingatkan bahwa pemeriksaan duplikat global
 ada di dashboard IMPHNEN, bukan di backend ini.
 
+- `POST /api/v1/candidates/{id}/package` membuat `claims.json` + dossier PDF untuk
+  satu kandidat. Isi request opsional: `contact`, `team`, `category_claim`, `cluster`.
+- `POST /api/v1/exports/packages` membuat paket untuk semua kandidat APPROVED.
+- File tersimpan di `output/packages/<seed_domain>/`.
+
 ## 4. Endpoint ringkas
 
 | Method | Path | Auth |
@@ -132,6 +137,8 @@ ada di dashboard IMPHNEN, bukan di backend ini.
 | GET | `/api/v1/evidence/{evidence_id}` | tidak |
 | GET | `/api/v1/evidence/{evidence_id}/screenshot` | tidak |
 | GET | `/api/v1/urls` | tidak |
+| POST | `/api/v1/candidates/{candidate_id}/package` | ya |
+| POST | `/api/v1/exports/packages` | ya |
 | POST | `/api/v1/exports/generate` | ya |
 | GET | `/api/v1/exports/submission-ready` | tidak |
 | GET | `/api/v1/exports/history` | tidak |
