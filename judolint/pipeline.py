@@ -50,6 +50,8 @@ DEFAULT_STATS = {
     "ai_classifications": 0,
     "cached_classifications": 0,
     "rule_classifications": 0,
+    "subdomains_found": 0,
+    "subdomains_added": 0,
     "approved_candidates": 0,
 }
 
@@ -117,6 +119,14 @@ class DiscoveryPipeline:
             ]
         job.stats = stats
         self.session.flush()
+
+        if options.get("expand_subdomains"):
+            job.progress_message = "memperluas subdomain"
+            job.stats = stats
+            self.session.commit()
+            candidate_ids.update(self._expand_subdomains(job, candidate_ids, stats))
+            job.stats = stats
+            self.session.commit()
 
         if not scrape:
             job.stats = stats
@@ -210,6 +220,68 @@ class DiscoveryPipeline:
             stats["ai_classifications"] += 1
         else:
             stats["rule_classifications"] += 1
+
+    def _expand_subdomains(self, job, candidate_ids: set[int], stats) -> set[int]:
+        if not candidate_ids:
+            return set()
+        hosts = sorted(
+            {
+                host
+                for (host,) in self.session.execute(
+                    select(Candidate.host).where(Candidate.id.in_(candidate_ids))
+                ).all()
+            }
+        )[: self.settings.subdomain_expand_domains]
+
+        added: set[int] = set()
+        for host in hosts:
+            subdomains = self.services.subdomains.enumerate(host)
+            if not subdomains:
+                continue
+            stats["subdomains_found"] += len(subdomains)
+            for subdomain in subdomains:
+                url = f"https://{subdomain}"
+                try:
+                    normalized = normalize_url(url)
+                except InvalidURLError:
+                    continue
+                existing = self.session.execute(
+                    select(Candidate.id).where(Candidate.normalized_url == normalized.normalized)
+                ).first()
+                if existing is not None:
+                    continue
+                discovered = DiscoveredURL(
+                    job_id=job.id,
+                    search_query_id=None,
+                    provider="crt.sh",
+                    query_text=f"subdomain:{host}",
+                    result_url=url,
+                    normalized_url=normalized.normalized,
+                )
+                self.session.add(discovered)
+                self.session.flush()
+                candidate = Candidate(
+                    original_url=url,
+                    normalized_url=normalized.normalized,
+                    fetch_url=normalized.fetch_url,
+                    host=normalized.host,
+                    path=normalized.path,
+                    source_count=1,
+                )
+                self.session.add(candidate)
+                self.session.flush()
+                self.session.add(
+                    CandidateSource(
+                        candidate_id=candidate.id,
+                        discovered_url_id=discovered.id,
+                        provider="crt.sh",
+                        query_text=f"subdomain:{host}",
+                    )
+                )
+                added.add(candidate.id)
+                stats["subdomains_added"] += 1
+            self.session.commit()
+        return added
 
     def _needs_processing(self, candidate_id: int, analyze: bool) -> bool:
         current = self.session.execute(

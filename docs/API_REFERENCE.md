@@ -41,7 +41,8 @@ DiscoveryPreviewRequest { categories: string[], extra_terms: string[], max_queri
 DiscoveryStartRequest   { providers: string[] = ["tavily"], categories: string[],
                           extra_terms: string[], query_limit: int = 10, max_results: int = 10,
                           scrape: bool = true, analyze: bool = true, render: bool = true,
-                          max_pages_per_domain: int|null, max_crawl_depth: int|null }
+                          max_pages_per_domain: int|null, max_crawl_depth: int|null,
+                          process_pending: bool = false, expand_subdomains: bool = false }
 JobActionRequest        { job_id: string }
 ReviewRequest           { decision: "APPROVED"|"REJECTED"|"INSUFFICIENT_EVIDENCE",
                           reviewer: string = "reviewer", notes: string|null }

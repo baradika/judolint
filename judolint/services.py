@@ -7,6 +7,7 @@ import httpx
 from .config import Settings
 from .discovery.searxng_provider import SearxNGProvider
 from .discovery.service import DiscoveryService
+from .discovery.subdomains import SubdomainEnumerator
 from .discovery.tavily_provider import TavilyProvider
 from .intelligence.deepseek import DeepSeekClient
 from .intelligence.tokenharbor import AllowanceService
@@ -24,6 +25,7 @@ class Services:
         self.searxng = SearxNGProvider(settings, client=self.http_client)
         self.providers = {"tavily": self.tavily, "searxng": self.searxng}
         self.discovery = DiscoveryService(settings, self.providers)
+        self.subdomains = SubdomainEnumerator(settings, client=self.http_client)
 
         self.fetcher = StaticFetcher(settings, client=self.http_client)
         self.renderer = ObscuraRenderer(settings)

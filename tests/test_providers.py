@@ -160,3 +160,33 @@ def test_discovery_service_no_provider(monkeypatch):
     service = DiscoveryService(tavily_settings(), {})
     outcome = service.run(["q"], ["tavily"], 10)
     assert outcome.provider_errors
+
+
+def test_subdomain_enumerator_parses_crtsh():
+    from judolint.discovery.subdomains import SubdomainEnumerator
+
+    def handler(request):
+        return httpx.Response(
+            200,
+            json=[
+                {"name_value": "login.situs.test\nwww.situs.test"},
+                {"name_value": "*.rtp.situs.test"},
+                {"name_value": "other.test"},
+            ],
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    enumerator = SubdomainEnumerator(Settings(database_url="sqlite:///:memory:"), client=client)
+    assert enumerator.enumerate("situs.test") == [
+        "login.situs.test",
+        "rtp.situs.test",
+        "www.situs.test",
+    ]
+
+
+def test_subdomain_enumerator_handles_failure():
+    from judolint.discovery.subdomains import SubdomainEnumerator
+
+    client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(500)))
+    enumerator = SubdomainEnumerator(Settings(database_url="sqlite:///:memory:"), client=client)
+    assert enumerator.enumerate("situs.test") == []

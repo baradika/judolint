@@ -61,6 +61,11 @@ class FakeAI:
         return False
 
 
+class FakeSubdomains:
+    def enumerate(self, host, limit=None):
+        return [f"login.{host}", f"rtp.{host}"]
+
+
 class FakeServices:
     def __init__(self, settings, discovery, crawler, allowance):
         self.settings = settings
@@ -69,6 +74,7 @@ class FakeServices:
         self.allowance = allowance
         self.ai_client = FakeAI()
         self.renderer = FakeRenderer()
+        self.subdomains = FakeSubdomains()
 
 
 def make_job(session, **options):
@@ -86,6 +92,7 @@ def make_job(session, **options):
             "scrape": options.get("scrape", True),
             "analyze": options.get("analyze", True),
             "render": options.get("render", False),
+            "expand_subdomains": options.get("expand_subdomains", False),
         },
         stats={},
     )
@@ -201,3 +208,21 @@ def test_pipeline_metadata_fallback(session, settings):
     assert classification.classification == ClassificationLabel.HIGH_CONFIDENCE_GAMBLING
     assert classification.source == "rules"
     assert any(item.kind == "search_result" for item in session.query(Evidence).all())
+
+
+def test_pipeline_subdomain_expansion(session, settings):
+    from tests.test_classifier import FakeAllowance
+
+    discovery = FakeDiscovery(["https://induk.test/"])
+    crawler = FakeCrawler({})
+    services = FakeServices(settings, discovery, crawler, FakeAllowance(available=False))
+    job = make_job(session, scrape=False, query_limit=1, expand_subdomains=True)
+    pipeline = DiscoveryPipeline(services, session)
+    pipeline.run(job, control=lambda: None, progress=lambda message: None)
+    session.commit()
+
+    hosts = {candidate.host for candidate in session.query(Candidate).all()}
+    assert "induk.test" in hosts
+    assert "login.induk.test" in hosts
+    assert "rtp.induk.test" in hosts
+    assert job.stats["subdomains_added"] == 2

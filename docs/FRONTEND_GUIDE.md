@@ -61,8 +61,8 @@ dijeda.
 - `POST /api/v1/discovery/start` untuk memulai.
 
 Form discovery: `providers` (disable yang tidak available), `categories`,
-`query_limit`, `max_results`, dan toggle `scrape`, `analyze`, `render`. Simpan
-`job.id` dari respons.
+`query_limit`, `max_results`, dan toggle `scrape`, `analyze`, `render`,
+`process_pending`, `expand_subdomains`. Simpan `job.id` dari respons.
 
 ### 3.4 Jobs
 

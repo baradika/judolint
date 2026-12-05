@@ -72,7 +72,7 @@ is set, add `-H "Authorization: Bearer <token>"` to every POST below.
 # 2. start a discovery job and capture its id
 JOB=$(curl -s -X POST http://127.0.0.1:8000/api/v1/discovery/start \
   -H 'content-type: application/json' \
-  -d '{"providers":["tavily","searxng"],"categories":["curated","slang","transaction","direct"],"query_limit":20,"max_results":5,"scrape":true,"analyze":true,"render":true,"process_pending":true}' \
+  -d '{"providers":["tavily","searxng"],"categories":["curated","slang","transaction","direct"],"query_limit":20,"max_results":5,"scrape":true,"analyze":true,"render":true,"process_pending":true,"expand_subdomains":true}' \
   | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
 
 # 3. poll until state is COMPLETED (or FAILED)
@@ -100,6 +100,9 @@ Notes:
 
 - `process_pending` also analyzes candidates that were discovered earlier but
   never scraped, so previous results are picked up.
+- `expand_subdomains` enumerates subdomains of discovered domains from
+  Certificate Transparency logs and adds them as candidates. Different subdomains
+  count as different competition entries.
 - The job runs in the background. Poll `/api/v1/jobs/$JOB` until `state` becomes
   `COMPLETED`, `FAILED`, or `CANCELLED`.
 - The free AI tier is rate limited, so large runs are slow. Prefer a few small

@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     tavily_max_results: int = 10
     searxng_base_url: str = ""
     discovery_default_max_results: int = 10
+    subdomain_max_per_domain: int = 20
+    subdomain_expand_domains: int = 30
 
     tokenharbor_base_url: str = "https://tokenharbor.ai/v1"
     tokenharbor_api_key: str = ""
