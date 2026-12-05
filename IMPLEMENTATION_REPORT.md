@@ -46,7 +46,13 @@ Backend lengkap, dibagi per modul:
   `scripts/download_obscura.sh`, `scripts/run_searxng.sh`.
 - Deployment satu perintah: `Dockerfile`, `docker-compose.yml`, `run.sh`, `Makefile`,
   dan dukungan token CDP Obscura (`OBSCURA_CDP_TOKEN`).
-- Test: 147 test lulus, 4 test live di-skip.
+- Endpoint `GET /api/v1/urls` untuk daftar semua URL kandidat (filter dan output teks polos).
+- Opsi job `process_pending` (proses kandidat lama yang belum dianalisis) dan
+  `expand_subdomains` (enumerasi subdomain dari Certificate Transparency lewat crt.sh).
+- Klasifikasi dari metadata pencarian saat halaman tidak bisa di-scrape, dengan
+  bukti `search_result`.
+- Perbaikan konkurensi SQLite: WAL, busy_timeout, dan commit sebelum screenshot.
+- Test: 162 test lulus, 5 test live di-skip pada default.
 
 ## Integrasi
 
@@ -89,14 +95,14 @@ Test unit (live dikecualikan secara default):
 
 ```text
 .venv/bin/python -m pytest -q
-154 passed, 5 deselected
+162 passed, 5 deselected
 ```
 
 Test live (semua integrasi dengan kredensial dan stack Docker penuh):
 
 ```text
 .venv/bin/python -m pytest -m live -q
-5 passed, 154 deselected
+5 passed, 162 deselected
 ```
 
 Yang lulus live: Tavily, SearXNG, allowance Token Harbor, DeepSeek, dan rendering

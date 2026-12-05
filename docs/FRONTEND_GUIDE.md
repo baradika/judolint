@@ -167,13 +167,18 @@ Urutan prioritas tampilan kandidat (yang paling perlu diperiksa dulu):
   `CANCELLED`. Batalkan polling saat komponen unmount.
 - `stats` pada job memuat: `search_queries`, `discovered_results`, `unique_candidates`,
   `scraped_pages`, `failed_urls`, `ai_classifications`, `cached_classifications`,
-  `rule_classifications`, `approved_candidates`, dan kadang `provider_errors`.
+  `rule_classifications`, `subdomains_found`, `subdomains_added`, `approved_candidates`,
+  dan kadang `provider_errors`. Toleran ke key tambahan atau nilai 0.
 - Error respons berbentuk `{ "detail": "pesan" }` dengan status 400, 401, 404, 409,
   422, atau 500. Tampilkan `detail` apa adanya.
 - Job dengan analisis AI bisa berjalan lama karena rate limit free. Tampilkan progres,
   bukan spinner tanpa keterangan.
 - Kandidat yang belum dianalisis belum punya `latest_classification`. Beri tombol
   "Analisis" yang memanggil endpoint analyze.
+- Banyak situs judol memblokir IP datacenter. Kandidat seperti itu tidak punya
+  `pages`, tetapi tetap bisa diklasifikasi dari judul dan cuplikan pencarian dengan
+  `evidence.kind = "search_result"`. Jangan asumsikan setiap kandidat punya halaman.
+- Export boleh dipanggil saat job berjalan. Backend sudah aman untuk itu.
 
 ## 7. Integrasi teknis
 

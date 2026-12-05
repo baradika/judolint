@@ -9,7 +9,7 @@ di akar proyek dan `.venv` sudah siap (lihat `docs/LOCAL_SETUP.md`).
 .venv/bin/python -m pytest -q
 ```
 
-Hasil saat ini: 154 passed, 5 deselected. Test live dikecualikan dari jalannya
+Hasil saat ini: 162 passed, 5 deselected. Test live dikecualikan dari jalannya
 test default lewat konfigurasi `addopts = "-m 'not live'"`.
 
 Test live membaca kredensial dari `.env` (atau environment) dan dijalankan terpisah:

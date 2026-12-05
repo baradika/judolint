@@ -209,6 +209,26 @@ Request:
 
 Respons `200`: objek `Review`. Error `404` bila kandidat tidak ada.
 
+### GET /api/v1/urls
+
+Daftar semua URL kandidat tanpa paginasi, untuk tombol "lihat semua link" atau unduh.
+
+Query: `classification`, `review_status`, `positive_only` (bool), `fmt` (`json` default atau `txt`), `limit` (default 5000).
+
+Respons `json`:
+
+```json
+{
+  "count": 2,
+  "limit": 5000,
+  "urls": [
+    { "url": "https://contoh-positif.test/", "normalized_url": "contoh-positif.test", "classification": "HIGH_CONFIDENCE_GAMBLING", "confidence_score": 0.75, "review_status": "APPROVED" }
+  ]
+}
+```
+
+Dengan `fmt=txt`, respons berupa teks polos, satu URL per baris.
+
 ### GET /api/v1/exports/submission-ready
 
 Query: `fmt` bernilai `txt` (default) atau `csv`. Respons berupa file.
@@ -228,7 +248,8 @@ Query: `fmt` bernilai `txt` (default) atau `csv`. Respons berupa file.
   "stats": {
     "search_queries": 0, "discovered_results": 0, "unique_candidates": 0,
     "scraped_pages": 0, "failed_urls": 0, "ai_classifications": 0,
-    "cached_classifications": 0, "rule_classifications": 0, "approved_candidates": 0,
+    "cached_classifications": 0, "rule_classifications": 0,
+    "subdomains_found": 0, "subdomains_added": 0, "approved_candidates": 0,
     "provider_errors": [ { "provider": "all", "error": "tidak ada provider yang tersedia" } ]
   },
   "progress_message": "menjalankan discovery",
@@ -493,3 +514,8 @@ await api("/api/v1/discovery/pause", {
   secara otomatis.
 - `confidence_score` adalah heuristik, bukan probabilitas statistik.
 - Hanya kandidat berstatus `APPROVED` yang muncul di `submission_ready.txt`.
+- Banyak situs judol memblokir IP datacenter. Kandidat seperti itu tidak punya
+  `pages`, tetapi tetap bisa diklasifikasi dari judul dan cuplikan pencarian.
+  Buktinya bertipe `evidence.kind = "search_result"`. Jangan asumsikan setiap
+  kandidat punya `pages`.
+- `POST /api/v1/exports/generate` aman dipanggil saat job sedang berjalan.
