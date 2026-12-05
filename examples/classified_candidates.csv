@@ -1,0 +1,6 @@
+candidate_id,original_url,normalized_url,host,classification,confidence_score,source,requires_human_review,review_status,source_count
+1,https://situs-uang.test/,situs-uang.test,situs-uang.test,HIGH_CONFIDENCE_GAMBLING,0.80,rules,true,APPROVED,1
+2,https://www.situs-uang.test/,situs-uang.test-varian,situs-uang.test-varian,HIGH_CONFIDENCE_GAMBLING,0.80,rules,true,APPROVED,1
+3,https://promo-maxwin.test/,promo-maxwin.test,promo-maxwin.test,PROBABLE_GAMBLING,0.80,rules,true,APPROVED,1
+4,https://kabar-judi.test/,kabar-judi.test,kabar-judi.test,GAMBLING_RELATED_NON_OPERATOR,0.80,rules,true,NEEDS_REVIEW,1
+5,https://toko-roti.test/,toko-roti.test,toko-roti.test,NON_GAMBLING,0.80,rules,true,NEEDS_REVIEW,1

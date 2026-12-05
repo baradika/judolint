@@ -1,0 +1,4 @@
+submission_url,normalized_url,classification,confidence_score,evidence_summary,human_review_status,duplicate_status
+https://situs-uang.test/,situs-uang.test,HIGH_CONFIDENCE_GAMBLING,0.80,Situs judi online dengan deposit QRIS dan withdraw harian.,APPROVED,unique
+https://www.situs-uang.test/,situs-uang.test,HIGH_CONFIDENCE_GAMBLING,0.80,Halaman varian untuk contoh duplikat lokal.,APPROVED,duplicate_local
+https://promo-maxwin.test/,promo-maxwin.test,PROBABLE_GAMBLING,0.80,Link alternatif slot gacor dan bonus new member.,APPROVED,unique

@@ -1,0 +1,72 @@
+{
+  "candidate": {
+    "id": 3,
+    "original_url": "https://promo-maxwin.test/",
+    "normalized_url": "promo-maxwin.test",
+    "fetch_url": "https://promo-maxwin.test/",
+    "host": "promo-maxwin.test",
+    "review_status": "APPROVED"
+  },
+  "classification": {
+    "id": 3,
+    "source": "rules",
+    "classification": "PROBABLE_GAMBLING",
+    "confidence_score": 0.8,
+    "supporting_evidence": [
+      "Link alternatif slot gacor dan bonus new member."
+    ],
+    "matched_indicators": [
+      "slot gacor",
+      "bonus new member"
+    ],
+    "source_urls": [
+      "https://promo-maxwin.test/"
+    ],
+    "missing_evidence": [],
+    "false_positive_reason": null,
+    "requires_human_review": true,
+    "model": null,
+    "prompt_version": null,
+    "analysis_version": "2026.12.1",
+    "created_at": "2026-12-04T17:01:17.414939"
+  },
+  "evidence": [
+    {
+      "id": 3,
+      "kind": "keyword",
+      "excerpt": "Link alternatif slot gacor dan bonus new member.",
+      "source_url": "https://promo-maxwin.test/",
+      "matched_keywords": [
+        "slot gacor",
+        "bonus new member"
+      ],
+      "indicator_categories": [
+        "slang",
+        "transaction"
+      ],
+      "screenshot_path": null,
+      "content_hash": null,
+      "created_at": "2026-12-04T17:01:17.415632"
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://promo-maxwin.test/",
+      "final_url": "https://promo-maxwin.test/",
+      "http_status": 200,
+      "title": "Promo Maxwin",
+      "rendered": false,
+      "content_hash": "demo"
+    }
+  ],
+  "reviews": [
+    {
+      "id": 3,
+      "decision": "APPROVED",
+      "reviewer": "demo",
+      "notes": "contoh data sintetis",
+      "created_at": "2026-12-04T17:01:17.415723"
+    }
+  ],
+  "analysis_version": "2026.12.1"
+}

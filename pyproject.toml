@@ -1,0 +1,35 @@
+[project]
+name = "judolint"
+version = "0.1.0"
+description = "Backend OSINT untuk penemuan dan analisis situs judi online"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlalchemy",
+    "pydantic",
+    "pydantic-settings",
+    "httpx",
+    "beautifulsoup4",
+    "lxml",
+    "openai",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "playwright"]
+
+[tool.setuptools]
+packages = ["judolint", "judolint.api", "judolint.discovery", "judolint.intelligence", "judolint.jobs", "judolint.scraping"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::pytest.PytestDeprecationWarning",
+]
+markers = [
+    "live: test yang memerlukan kredensial atau layanan eksternal nyata",
+]

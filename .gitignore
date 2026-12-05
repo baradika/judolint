@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data
+data/
+*.db
+*.sqlite3
+
+# Generated artifacts
+output/
+evidence/
+bin/obscura
+bin/obscura.tar.gz
+
+# Editor
+.idea/
+.vscode/
+.DS_Store
