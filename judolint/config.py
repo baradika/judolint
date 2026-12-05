@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     # Obscura browser rendering.
     obscura_binary: str = "obscura"
     obscura_cdp_url: str = "ws://127.0.0.1:9222"
+    obscura_cdp_token: str = ""
     render_enabled: bool = True
     render_timeout: int = 25
 

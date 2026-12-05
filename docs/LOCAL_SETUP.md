@@ -2,14 +2,52 @@
 
 Panduan memasang dan menjalankan backend JUDOLINT di mesin lokal.
 
+Repo ini monorepo: backend di akar, frontend di folder `frontend/`.
+
+## Cara tercepat (Docker, satu perintah)
+
+Ini cara yang disarankan untuk partner frontend. Hanya butuh Docker.
+
+```bash
+./run.sh
+```
+
+Yang dilakukan skrip:
+
+1. Membuat `.env` dari `.env.example` bila belum ada.
+2. Membangun image dan menjalankan container backend.
+3. Menunggu sampai `GET /health` merespons.
+4. Menampilkan URL backend dan Swagger.
+
+Varian:
+
+```bash
+./run.sh full     # backend + SearXNG + Obscura (menambahkan token Obscura ke .env)
+./run.sh logs     # ikuti log backend
+./run.sh down     # hentikan semua service
+```
+
+Atau lewat Makefile:
+
+```bash
+make up      # backend saja
+make full    # backend + SearXNG + Obscura
+make down
+make logs
+make seed    # tambah kandidat sintetis di dalam container
+```
+
+Data persisten di `./data`, `./output`, dan `./evidence` pada host, jadi tidak
+hilang saat container dihentikan.
+
 ## Kebutuhan
 
-- Python 3.11 atau lebih baru.
-- Git.
+- Docker (untuk cara di atas), atau
+- Python 3.11 atau lebih baru untuk menjalankan tanpa Docker.
 - Koneksi internet bila ingin memakai Tavily atau Token Harbor.
 - Obscura opsional, hanya untuk rendering JavaScript.
 
-## 1. Virtual environment
+## 1. Virtual environment (tanpa Docker)
 
 Lingkungan Python global kadang sudah rusak oleh konflik paket. Selalu pakai venv.
 

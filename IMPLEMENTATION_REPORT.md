@@ -43,7 +43,9 @@ Backend lengkap, dibagi per modul:
 - Export submission: `judolint/export.py`.
 - REST API: `judolint/api/` dan `judolint/main.py`.
 - Skrip: `scripts/init_db.py`, `scripts/seed_demo.py`, `scripts/seed_synthetic.py`,
-  `scripts/download_obscura.sh`.
+  `scripts/download_obscura.sh`, `scripts/run_searxng.sh`.
+- Deployment satu perintah: `Dockerfile`, `docker-compose.yml`, `run.sh`, `Makefile`,
+  dan dukungan token CDP Obscura (`OBSCURA_CDP_TOKEN`).
 - Test: 147 test lulus, 4 test live di-skip.
 
 ## Integrasi
@@ -116,6 +118,17 @@ Verifikasi server nyata:
   `deepseek-v4.1-flash:free` dan `paused=false`.
 
 ## Cara Menjalankan
+
+Cara tercepat (Docker, satu perintah, cocok untuk partner frontend):
+
+```bash
+./run.sh
+```
+
+`./run.sh full` menambahkan SearXNG dan Obscura. `./run.sh down` menghentikan.
+Data persisten di `./data`, `./output`, `./evidence`.
+
+Tanpa Docker:
 
 ```bash
 python3 -m venv .venv

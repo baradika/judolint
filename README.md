@@ -29,6 +29,26 @@ export daftar URL siap submit ke IMPHNEN.
 
 ## Mulai cepat
 
+Cara tercepat, tanpa memasang Python manual:
+
+```bash
+./run.sh
+```
+
+Perintah itu membuat `.env` bila belum ada, membangun image, menjalankan backend
+di `http://127.0.0.1:8000`, dan menunggu sampai siap. Ini satu repo monorepo:
+backend di akar, frontend di folder `frontend/`.
+
+Varian lain:
+
+```bash
+./run.sh full     # backend + SearXNG + Obscura
+./run.sh logs     # lihat log backend
+./run.sh down     # hentikan semua service
+```
+
+Alternatif tanpa Docker (butuh Python 3.11+):
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt

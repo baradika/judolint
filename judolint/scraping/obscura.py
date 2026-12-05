@@ -74,7 +74,14 @@ class ObscuraRenderer:
         timeout_ms = self.settings.render_timeout * 1000
 
         with sync_playwright() as playwright:
-            browser = playwright.chromium.connect_over_cdp(self.settings.obscura_cdp_url)
+            connect_kwargs = {}
+            if self.settings.obscura_cdp_token:
+                connect_kwargs["headers"] = {
+                    "Authorization": f"Bearer {self.settings.obscura_cdp_token}"
+                }
+            browser = playwright.chromium.connect_over_cdp(
+                self.settings.obscura_cdp_url, **connect_kwargs
+            )
             context = browser.new_context()
             page = context.new_page()
 
