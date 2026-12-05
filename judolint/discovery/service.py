@@ -18,6 +18,21 @@ class DiscoveryOutcome:
     queries_run: int = 0
 
 
+def provider_usable(provider: SearchProvider) -> tuple[bool, str | None]:
+    """Config availability plus an optional cheap reachability probe."""
+    available, reason = provider.is_available()
+    if not available:
+        return False, reason
+    probe = getattr(provider, "reachable", None)
+    if callable(probe):
+        try:
+            if not probe():
+                return False, f"tidak dapat dijangkau di {getattr(provider, 'base_url', '?')}"
+        except Exception:  # noqa: BLE001 - a failed probe means the provider is unusable
+            return False, "gagal memeriksa ketersediaan provider"
+    return True, None
+
+
 class DiscoveryService:
     def __init__(self, settings: Settings, providers: dict[str, SearchProvider]) -> None:
         self.settings = settings
@@ -26,7 +41,7 @@ class DiscoveryService:
     def provider_status(self) -> list[tuple[str, str, bool, str | None]]:
         statuses = []
         for name, provider in self.providers.items():
-            available, reason = provider.is_available()
+            available, reason = provider_usable(provider)
             statuses.append((name, provider.provider_type, available, reason))
         return statuses
 
@@ -42,7 +57,7 @@ class DiscoveryService:
         selected = [
             self.providers[name]
             for name in provider_names
-            if name in self.providers and self.providers[name].is_available()[0]
+            if name in self.providers and provider_usable(self.providers[name])[0]
         ]
         if not selected:
             outcome.provider_errors.append(("all", "tidak ada provider yang tersedia"))

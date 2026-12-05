@@ -185,7 +185,7 @@ class Classifier:
             )
 
         model, source, pause_reason = self.current_model()
-        ai_justified = rule.score > 0
+        ai_justified = rule.score >= self.settings.ai_min_rule_score
 
         if ai_justified and model and not pause_reason:
             cached = self._cache_lookup(ClassificationCache, candidate.normalized_url, content_hash, model)
@@ -242,7 +242,11 @@ class Classifier:
                 false_positive=ai_result.false_positive_reason,
             )
 
-        reason = pause_reason or ("tidak ada sinyal judi, AI dilewati untuk hemat token" if not ai_justified else None)
+        reason = pause_reason or (
+            "sinyal judi di bawah ambang, AI dilewati untuk hemat token"
+            if not ai_justified
+            else None
+        )
         return self._persist(
             candidate,
             label=ClassificationLabel(rule.label),

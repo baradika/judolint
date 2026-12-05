@@ -9,7 +9,7 @@ di akar proyek dan `.venv` sudah siap (lihat `docs/LOCAL_SETUP.md`).
 .venv/bin/python -m pytest -q
 ```
 
-Hasil saat ini: 153 passed, 4 deselected. Test live dikecualikan dari jalannya
+Hasil saat ini: 154 passed, 5 deselected. Test live dikecualikan dari jalannya
 test default lewat konfigurasi `addopts = "-m 'not live'"`.
 
 Test live membaca kredensial dari `.env` (atau environment) dan dijalankan terpisah:
@@ -18,11 +18,15 @@ Test live membaca kredensial dari `.env` (atau environment) dan dijalankan terpi
 .venv/bin/python -m pytest -m live -q
 ```
 
-Hasil saat ini dengan `.env` terisi: 3 passed, 2 skipped. Yang lulus adalah
-Tavily, allowance Token Harbor, dan DeepSeek. Yang di-skip adalah SearXNG (belum
-ada instance) dan rendering Obscura (CDP belum berjalan). Setelah SearXNG lokal
-jalan dan `SEARXNG_BASE_URL` diisi, test SearXNG ikut lulus. Test live tidak
-pernah dihitung lulus bila hanya memakai mock.
+Hasil saat ini dengan `.env` terisi dan stack penuh jalan: 5 passed. Yang lulus
+adalah Tavily, SearXNG, allowance Token Harbor, DeepSeek, dan rendering Obscura.
+Test live tidak pernah dihitung lulus bila hanya memakai mock.
+
+Agar kelima test live jalan, jalankan stack penuh lebih dulu (`./run.sh full`).
+`.env` menyimpan URL host (`SEARXNG_BASE_URL=http://127.0.0.1:8888`,
+`OBSCURA_CDP_URL=ws://127.0.0.1:9222`) untuk dipakai test dari host. Di dalam
+container, compose menimpanya ke nama service (`http://searxng:8080` dan
+`ws://obscura:9222`).
 
 Fixture HTML sintetis ada di `tests/fixtures/`. Tidak ada temuan judi nyata yang
 dipakai sebagai bukti fungsionalitas.

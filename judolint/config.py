@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     ai_concurrency: int = 1
     ai_max_output_tokens: int = 450
     ai_content_char_limit: int = 6000
+    ai_min_rule_score: float = 3.0
     ai_request_timeout: int = 60
     ai_max_retries: int = 3
 

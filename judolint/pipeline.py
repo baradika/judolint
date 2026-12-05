@@ -16,6 +16,7 @@ from .keywords import QueryGenerationOptions, generate_queries
 from .models import (
     Candidate,
     CandidateSource,
+    Classification,
     DiscoveredURL,
     ScrapedPage,
     SearchQuery,
@@ -83,7 +84,7 @@ class DiscoveryPipeline:
         job.progress_message = "menjalankan discovery"
         self.session.flush()
 
-        discovered_candidates: list[int] = []
+        candidate_ids: set[int] = set()
 
         def on_result(result) -> None:
             control()
@@ -93,7 +94,7 @@ class DiscoveryPipeline:
                 return
             if is_new:
                 stats["unique_candidates"] += 1
-                discovered_candidates.append(candidate.id)
+            candidate_ids.add(candidate.id)
             job.stats = stats
 
         outcome = self.services.discovery.run(
@@ -118,8 +119,9 @@ class DiscoveryPipeline:
         classifier = Classifier(
             self.settings, self.session, self.services.allowance, self.services.ai_client
         )
-        total = len(discovered_candidates)
-        for index, candidate_id in enumerate(discovered_candidates, start=1):
+        pending = [cid for cid in candidate_ids if self._needs_processing(cid, analyze)]
+        total = len(pending)
+        for index, candidate_id in enumerate(pending, start=1):
             control()
             job.progress_message = f"scraping kandidat {index}/{total}"
             job.stats = stats
@@ -146,6 +148,23 @@ class DiscoveryPipeline:
                     stats["rule_classifications"] += 1
                 self._capture_screenshot(candidate, primary, classification)
             self.session.flush()
+
+    def _needs_processing(self, candidate_id: int, analyze: bool) -> bool:
+        """Process a candidate with no page yet, or without a current classification."""
+        has_page = self.session.execute(
+            select(ScrapedPage.id).where(ScrapedPage.candidate_id == candidate_id).limit(1)
+        ).first()
+        if has_page is None:
+            return True
+        if not analyze:
+            return False
+        current = self.session.execute(
+            select(Classification.id).where(
+                Classification.candidate_id == candidate_id,
+                Classification.is_current.is_(True),
+            ).limit(1)
+        ).first()
+        return current is None
 
     def _persist_queries(self, generated) -> list[SearchQuery]:
         rows: list[SearchQuery] = []

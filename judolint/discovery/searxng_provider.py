@@ -27,6 +27,15 @@ class SearxNGProvider:
             return False, "SEARXNG_BASE_URL belum diset"
         return True, None
 
+    def reachable(self, timeout: float = 2.0) -> bool:
+        if not self.base_url:
+            return False
+        try:
+            response = self.client.get(f"{self.base_url}/", timeout=timeout)
+        except httpx.HTTPError:
+            return False
+        return response.status_code < 500
+
     def search(self, query: str, max_results: int) -> list[SearchResult]:
         available, reason = self.is_available()
         if not available:

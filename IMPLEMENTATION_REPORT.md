@@ -52,12 +52,12 @@ Backend lengkap, dibagi per modul:
 
 | Integrasi | Status | Catatan |
 |---|---|---|
-| Tavily Search API | TERVERIFIKASI LIVE | Pencarian nyata dijalankan dan mengembalikan hasil. Parsing, error, retry 429, dan timeout juga diuji dengan mock |
-| SearXNG | TERVERIFIKASI DENGAN MOCK | Dukungan instance yang dikendalikan user, format JSON, penanganan 403. Belum ada instance untuk uji live |
+| Tavily Search API | TERVERIFIKASI LIVE | Pencarian nyata dijalankan lewat job discovery dan mengembalikan hasil |
+| SearXNG | TERVERIFIKASI LIVE | Instance lokal lewat Docker; pencarian JSON nyata mengembalikan hasil |
 | Token Harbor allowance | TERVERIFIKASI LIVE | `GET /api/cli/free-tier` mengembalikan 200 dengan daftar model dan status allowance |
-| DeepSeek lewat Token Harbor | TERVERIFIKASI LIVE | Panggilan `chat/completions` ke model free berhasil. Bentuk respons, token usage, retry 429, timeout, dan auth diuji |
-| Obscura CDP | BELUM TERVERIFIKASI | Binary Obscura tidak terpasang dan endpoint CDP tidak berjalan. Integrasi Playwright `connect_over_cdp` ditulis sesuai dokumentasi resmi. Static scraping sudah terbukti jalan |
-| SQLite | TERVERIFIKASI | Skema dibuat dan dipakai pada test dan server nyata |
+| DeepSeek lewat Token Harbor | TERVERIFIKASI LIVE | `chat/completions` ke model free berhasil; klasifikasi nyata pada halaman nyata |
+| Obscura CDP | TERVERIFIKASI LIVE | Container Obscura dengan token CDP; Playwright merender halaman dan mengembalikan HTML |
+| SQLite | TERVERIFIKASI | Skema dibuat dan dipakai pada test dan stack Docker nyata |
 
 Catatan penting dari pengujian live: endpoint allowance dapat mengembalikan daftar
 `models` tanpa akhiran `:free`, tetapi id yang dapat dipanggil pada free tier
@@ -89,33 +89,32 @@ Test unit (live dikecualikan secara default):
 
 ```text
 .venv/bin/python -m pytest -q
-153 passed, 4 deselected in 4.49s
+154 passed, 5 deselected
 ```
 
-Test live (kredensial nyata tersedia):
+Test live (semua integrasi dengan kredensial dan stack Docker penuh):
 
 ```text
 .venv/bin/python -m pytest -m live -q
-3 passed, 1 skipped, 153 deselected in 4.73s
+5 passed, 154 deselected
 ```
 
-Yang lulus live: pencarian Tavily, allowance Token Harbor, dan panggilan
-DeepSeek. Yang di-skip: rendering Obscura karena CDP belum berjalan.
+Yang lulus live: Tavily, SearXNG, allowance Token Harbor, DeepSeek, dan rendering
+Obscura. Tidak ada lagi integrasi yang hanya terverifikasi dengan mock.
 
-Verifikasi server nyata:
+Verifikasi stack penuh lewat Docker (`./run.sh full`):
 
-- `GET /health` mengembalikan `{"status":"ok"}`.
-- `POST /api/v1/discovery/preview` mengembalikan daftar query.
-- `POST /api/v1/discovery/start` membuat job, worker memprosesnya sampai
-  `COMPLETED`, dan mencatat provider yang tidak tersedia.
-- `GET /api/v1/candidates` dan detail kandidat menampilkan kandidat sintetis
-  beserta evidence dan klasifikasinya.
-- `POST /api/v1/candidates/{id}/review` menyetujui kandidat.
-- `POST /api/v1/exports/generate` menghasilkan 1 URL siap submit, dan
-  `GET /api/v1/exports/submission-ready?fmt=txt` mengembalikan URL tersebut.
-- `scripts.seed_demo` menghasilkan contoh submission dan dossier di `examples/`.
-- `GET /api/v1/ai/status` dengan `.env` nyata memilih model
-  `deepseek-v4.1-flash:free` dan `paused=false`.
+- `GET /api/v1/system/status` menampilkan tavily, searxng, dan obscura semuanya
+  `available=true`.
+- Job discovery nyata memakai Tavily dan SearXNG, menemukan puluhan URL, dan
+  menyimpannya sebagai kandidat.
+- Job penuh (scrape + render + analisis) mengambil halaman nyata, mengekstrak
+  evidence, dan mengklasifikasi. Contoh kasus: halaman universitas di klasifikasi
+  `INSUFFICIENT_EVIDENCE` dengan alasan terstruktur dari DeepSeek.
+- Rendering Obscura dari dalam container mengembalikan status 200 dan HTML
+  ter-render.
+- Review APPROVED/REJECTED/INSUFFICIENT_EVIDENCE mengubah status kandidat.
+- Export menghasilkan `submission_ready.txt` yang hanya memuat URL disetujui.
 
 ## Cara Menjalankan
 
@@ -168,16 +167,16 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/discovery/preview \
 
 ## Yang Belum Selesai
 
-- Rendering Obscura belum diverifikasi terhadap instance nyata karena binary dan
-  endpoint CDP belum tersedia. Kodenya mengikuti dokumentasi resmi dan akan
-  diuji dengan `test_live_integrations.py` saat Obscura jalan.
-- SearXNG belum diuji live karena belum ada instance. Dukungan kode dan
-  penanganan error sudah diuji dengan mock.
 - DNS pinning penuh belum diterapkan. Validasi alamat dilakukan per hop termasuk
   redirect, tetapi koneksi akhir masih memakai resolusi DNS normal. Ini celah
   DNS rebinding yang tersisa dan didokumentasikan.
-- Concurrency AI masih 1 secara default. Belum disetel lebih tinggi karena
-  allowance free kecil dan rate limit free tier ketat.
+- Concurrency AI masih 1 secara default. Allowance free kecil dan rate limit free
+  tier ketat (sekitar satu permintaan per belasan detik saat burst), jadi
+  discovery besar akan lambat. Jalankan dalam batch kecil.
+- Ambang `AI_MIN_RULE_SCORE` (default 3) membuat AI hanya dipanggil saat sinyal
+  aturan cukup kuat. Nilai ini bisa disetel sesuai allowance yang tersedia.
 - Belum ada migrasi skema formal (hanya `create_all` yang aman untuk SQLite).
 - Belum ada rate limit pada API itu sendiri. Deployment yang menghadap publik
   harus memakai `API_AUTH_TOKEN` dan pembatasan di reverse proxy.
+- Worker berjalan di dalam proses API secara default. Untuk beban besar, jalankan
+  worker terpisah dengan `WORKER_ENABLED=false` pada API.

@@ -13,6 +13,7 @@ dependencies = [
     "beautifulsoup4",
     "lxml",
     "python-dotenv",
+    "playwright",
 ]
 
 [project.optional-dependencies]

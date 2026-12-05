@@ -169,6 +169,17 @@ def test_no_ai_when_no_signal(session):
     assert result.classification == ClassificationLabel.NON_GAMBLING
 
 
+def test_weak_signal_skips_ai(session):
+    # A single slang hit scores below the threshold, so AI is not called.
+    candidate = make_candidate(session)
+    page = make_page("promo gacor untuk semua pembeli")
+    ai = FakeAI()
+    classifier = make_classifier(session, ai=ai)
+    classifier.process(candidate, page)
+    session.flush()
+    assert ai.calls == []
+
+
 def test_unreachable_page(session):
     candidate = make_candidate(session)
     classifier = make_classifier(session)

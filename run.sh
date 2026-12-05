@@ -30,21 +30,50 @@ if [ ! -f .env ]; then
   echo ".env dibuat dari .env.example. Isi kredensial bila perlu."
 fi
 
+set_env() {
+  key="$1"
+  value="$2"
+  if grep -q "^${key}=" .env; then
+    sed -i "s|^${key}=.*|${key}=${value}|" .env
+  else
+    printf '%s=%s\n' "$key" "$value" >> .env
+  fi
+}
+
 mkdir -p data output evidence
 
-PROFILE_ARGS=()
-if [ "$COMMAND" = "full" ]; then
-  if [ -z "${OBSCURA_CDP_TOKEN:-}" ] && ! grep -q '^OBSCURA_CDP_TOKEN=.\+' .env; then
-    TOKEN="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets;print(secrets.token_hex(32))')"
-    echo "OBSCURA_CDP_TOKEN=$TOKEN" >> .env
-    echo "OBSCURA_CDP_URL=ws://obscura:9222" >> .env
-    echo "SEARXNG_BASE_URL=http://127.0.0.1:8888" >> .env
-    echo "Menambahkan token Obscura dan base URL ke .env."
+create_searxng_config() {
+  mkdir -p searxng
+  if [ ! -f searxng/settings.yml ]; then
+    SECRET="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets;print(secrets.token_hex(32))')"
+    cat > searxng/settings.yml <<EOF
+use_default_settings: true
+server:
+  secret_key: "$SECRET"
+  limiter: false
+  image_proxy: false
+search:
+  formats:
+    - html
+    - json
+EOF
+    echo "searxng/settings.yml dibuat dengan format JSON aktif."
   fi
+}
+
+PROFILE_ARGS=()
+RECREATE_ARGS=()
+if [ "$COMMAND" = "full" ]; then
+  create_searxng_config
+  TOKEN="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets;print(secrets.token_hex(32))')"
+  # Token dipakai container Obscura dan backend. URL service diatur di compose.
+  set_env OBSCURA_CDP_TOKEN "$TOKEN"
   PROFILE_ARGS=(--profile render --profile search)
+  RECREATE_ARGS=(--force-recreate)
+  echo "Token Obscura untuk container sudah diatur di .env."
 fi
 
-docker compose "${PROFILE_ARGS[@]}" up --build -d
+docker compose "${PROFILE_ARGS[@]}" up --build -d "${RECREATE_ARGS[@]}"
 
 echo "Menunggu backend siap..."
 for _ in $(seq 1 30); do
