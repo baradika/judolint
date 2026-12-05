@@ -18,10 +18,11 @@ Test live membaca kredensial dari `.env` (atau environment) dan dijalankan terpi
 .venv/bin/python -m pytest -m live -q
 ```
 
-Hasil saat ini dengan `.env` terisi: 3 passed, 1 skipped. Yang lulus adalah
-Tavily, allowance Token Harbor, dan DeepSeek. Yang di-skip adalah rendering
-Obscura karena CDP belum berjalan. Test live tidak pernah dihitung lulus bila
-hanya memakai mock.
+Hasil saat ini dengan `.env` terisi: 3 passed, 2 skipped. Yang lulus adalah
+Tavily, allowance Token Harbor, dan DeepSeek. Yang di-skip adalah SearXNG (belum
+ada instance) dan rendering Obscura (CDP belum berjalan). Setelah SearXNG lokal
+jalan dan `SEARXNG_BASE_URL` diisi, test SearXNG ikut lulus. Test live tidak
+pernah dihitung lulus bila hanya memakai mock.
 
 Fixture HTML sintetis ada di `tests/fixtures/`. Tidak ada temuan judi nyata yang
 dipakai sebagai bukti fungsionalitas.

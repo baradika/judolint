@@ -23,6 +23,9 @@ evidence/
 bin/obscura
 bin/obscura.tar.gz
 
+# Konfigurasi SearXNG lokal (berisi secret_key)
+searxng/
+
 # Editor
 .idea/
 .vscode/

@@ -17,6 +17,7 @@ from dotenv import dotenv_values
 
 from judolint.config import Settings
 from judolint.discovery.tavily_provider import TavilyProvider
+from judolint.discovery.searxng_provider import SearxNGProvider
 from judolint.intelligence.deepseek import DeepSeekClient
 from judolint.intelligence.tokenharbor import (
     AllowanceService,
@@ -33,6 +34,7 @@ def _cred(name: str, default: str = "") -> str:
 
 
 TAVILY_API_KEY = _cred("TAVILY_API_KEY")
+SEARXNG_BASE_URL = _cred("SEARXNG_BASE_URL")
 TOKENHARBOR_API_KEY = _cred("TOKENHARBOR_API_KEY")
 TOKENHARBOR_BASE_URL = _cred("TOKENHARBOR_BASE_URL", "https://tokenharbor.ai/v1")
 TOKENHARBOR_MODEL = _cred("TOKENHARBOR_MODEL")
@@ -53,6 +55,19 @@ def tokenharbor_settings() -> Settings:
 def test_tavily_live_search():
     settings = Settings(tavily_api_key=TAVILY_API_KEY, request_timeout=20)
     provider = TavilyProvider(settings)
+    try:
+        results = provider.search('"slot gacor"', 5)
+        assert isinstance(results, list)
+        for result in results:
+            assert result.url.startswith("http")
+    finally:
+        provider.close()
+
+
+@pytest.mark.skipif(not SEARXNG_BASE_URL, reason="SEARXNG_BASE_URL tidak tersedia di .env")
+def test_searxng_live_search():
+    settings = Settings(searxng_base_url=SEARXNG_BASE_URL, request_timeout=20)
+    provider = SearxNGProvider(settings)
     try:
         results = provider.search('"slot gacor"', 5)
         assert isinstance(results, list)

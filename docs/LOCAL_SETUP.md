@@ -76,6 +76,41 @@ lokal yang Anda kendalikan.
 Bila endpoint CDP tidak dapat dijangkau, backend otomatis memakai static scraping
 untuk semua halaman.
 
+## 4b. SearXNG (opsional)
+
+SearXNG adalah metasearch engine open source untuk discovery sekunder. Dia
+dijalankan sendiri, bukan layanan dengan kunci API. Instance publik biasanya
+memblokir output JSON dan penanganan backend tidak mem-bypass pembatasannya, jadi
+self-host adalah cara yang andal.
+
+Cara cepat dengan Docker:
+
+```bash
+bash scripts/run_searxng.sh
+```
+
+Skrip membuat `searxng/settings.yml` dengan format JSON aktif, menjalankan
+container di `127.0.0.1:8888`, lalu menampilkan perintah uji. Direktori `searxng/`
+berisi `secret_key` dan sudah masuk `.gitignore`.
+
+Setelah container jalan, set di `.env`:
+
+```
+SEARXNG_BASE_URL=http://127.0.0.1:8888
+```
+
+Verifikasi:
+
+```bash
+curl -s "http://127.0.0.1:8888/search?q=contoh&format=json" | head -c 300
+```
+
+Bila mengembalikan JSON berisi `results`, instance siap. Bila mengembalikan HTML
+atau 403, format JSON belum aktif. Pastikan `search.formats` memuat `json`.
+
+Catatan: kalau memakai instance SearXNG milik orang lain, hanya pakai yang
+mengizinkan permintaan JSON. Jangan mengakali anti-bot atau batasannya.
+
 ## 5. Menjalankan aplikasi
 
 Satu perintah untuk development (server plus worker dalam proses yang sama):
