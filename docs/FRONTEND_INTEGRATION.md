@@ -53,6 +53,7 @@ provider, atau kredensial Token Harbor.
 | POST | `/api/v1/candidates/{id}/review` | Approve atau reject | ya |
 | GET | `/api/v1/evidence/{id}` | Detail evidence | tidak |
 | GET | `/api/v1/evidence/{id}/screenshot` | File screenshot | tidak |
+| GET | `/api/v1/urls` | Semua URL kandidat, filter opsional | tidak |
 | POST | `/api/v1/exports/generate` | Buat ulang export | ya |
 | GET | `/api/v1/exports/submission-ready` | Unduh daftar siap submit | tidak |
 | GET | `/api/v1/exports/history` | Riwayat export | tidak |

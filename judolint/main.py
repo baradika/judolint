@@ -20,6 +20,7 @@ from .api.routes_evidence import router as evidence_router
 from .api.routes_exports import router as exports_router
 from .api.routes_health import health_router, system_router
 from .api.routes_jobs import router as jobs_router
+from .api.routes_urls import router as urls_router
 
 logger = logging.getLogger("judolint")
 
@@ -76,6 +77,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_router)
     app.include_router(candidates_router)
     app.include_router(evidence_router)
+    app.include_router(urls_router)
     app.include_router(exports_router)
 
     @app.exception_handler(Exception)

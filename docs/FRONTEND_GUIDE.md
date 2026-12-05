@@ -78,6 +78,9 @@ sesuai state.
 
 - `GET /api/v1/candidates` dengan filter `review_status`, `classification`, `host`,
   `q`, `limit`, `offset`.
+- `GET /api/v1/urls` mengembalikan semua URL sekaligus tanpa paginasi. Query:
+  `classification`, `review_status`, `positive_only`, `fmt` (`json` atau `txt`),
+  `limit`. Pakai `fmt=txt` untuk daftar URL satu per baris.
 
 Default yang disarankan: `review_status=NEEDS_REVIEW`. Sembunyikan atau turunkan
 prioritas `NON_GAMBLING`. Urutkan tampilan berdasarkan kekuatan label (lihat bagian 5).
@@ -128,6 +131,7 @@ ada di dashboard IMPHNEN, bukan di backend ini.
 | POST | `/api/v1/candidates/{candidate_id}/review` | ya |
 | GET | `/api/v1/evidence/{evidence_id}` | tidak |
 | GET | `/api/v1/evidence/{evidence_id}/screenshot` | tidak |
+| GET | `/api/v1/urls` | tidak |
 | POST | `/api/v1/exports/generate` | ya |
 | GET | `/api/v1/exports/submission-ready` | tidak |
 | GET | `/api/v1/exports/history` | tidak |

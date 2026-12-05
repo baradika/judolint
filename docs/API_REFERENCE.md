@@ -27,6 +27,7 @@ Prefix: `/api/v1`
 | POST | `/api/v1/candidates/{id}/review` | ReviewRequest | Review |
 | GET | `/api/v1/evidence/{id}` | - | Evidence |
 | GET | `/api/v1/evidence/{id}/screenshot` | - | PNG |
+| GET | `/api/v1/urls` | classification, review_status, positive_only, fmt, limit | daftar URL |
 | POST | `/api/v1/exports/generate` | - | ExportResponse |
 | GET | `/api/v1/exports/submission-ready` | fmt=txt\|csv | File |
 | GET | `/api/v1/exports/history` | limit | ExportHistory[] |

@@ -167,6 +167,34 @@ def test_analyze_requires_candidate(client):
     assert response.status_code == 404
 
 
+def test_urls_endpoint_returns_all(client, session):
+    seed_candidate(session, url="https://judol.test/", normalized="judol.test")
+    seed_candidate(
+        session,
+        url="https://netral.test/",
+        normalized="netral.test",
+        label=ClassificationLabel.NON_GAMBLING,
+    )
+    response = client.get("/api/v1/urls")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["count"] == 2
+    assert {item["url"] for item in body["urls"]} == {"https://judol.test/", "https://netral.test/"}
+
+
+def test_urls_endpoint_positive_only_txt(client, session):
+    seed_candidate(session, url="https://judol.test/", normalized="judol.test")
+    seed_candidate(
+        session,
+        url="https://netral.test/",
+        normalized="netral.test",
+        label=ClassificationLabel.NON_GAMBLING,
+    )
+    response = client.get("/api/v1/urls", params={"positive_only": "true", "fmt": "txt"})
+    assert response.status_code == 200
+    assert response.text.splitlines() == ["https://judol.test/"]
+
+
 def test_evidence_endpoint(client, session):
     candidate, _ = seed_candidate(session)
     detail = client.get(f"/api/v1/candidates/{candidate.id}").json()
