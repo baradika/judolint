@@ -189,7 +189,6 @@ class DiscoveryPipeline:
         except InvalidURLError:
             return None, False
 
-        # Idempotent ingestion: a resumed or retried job must not duplicate rows.
         already = self.session.execute(
             select(DiscoveredURL).where(
                 DiscoveredURL.job_id == job.id,

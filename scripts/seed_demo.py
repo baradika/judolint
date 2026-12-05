@@ -1,8 +1,4 @@
-"""Generate synthetic example exports: ``python -m scripts.seed_demo``.
-
-Writes example submission files under ``examples/`` using clearly synthetic
-``.test`` domains. It never touches the production database.
-"""
+"""Write synthetic example exports under examples/."""
 
 from __future__ import annotations
 

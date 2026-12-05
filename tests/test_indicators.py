@@ -63,7 +63,6 @@ def test_empty_is_insufficient():
 
 
 def test_keyword_only_direct_is_not_confirmed():
-    # A direct term without money movement must not be HIGH_CONFIDENCE.
     result = analyze_text("artikel tentang slot online dan casino online")
     assert result.label != ClassificationLabel.HIGH_CONFIDENCE_GAMBLING
 

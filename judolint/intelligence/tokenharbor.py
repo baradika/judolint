@@ -62,8 +62,6 @@ class AllowanceInfo:
 
     @property
     def free_models(self) -> list[str]:
-        # The free-tier endpoint lists the models the key may call for free.
-        # Callable free ids carry a ":free" suffix, which some responses omit.
         return [_free_id(model) for model in self.models if model]
 
 
@@ -74,12 +72,7 @@ def allowance_endpoint(base_url: str) -> str:
 
 
 def select_deepseek_free_model(models: list[str], configured: str = "") -> tuple[str | None, str]:
-    """Pick the callable free model id from the current allowance list.
-
-    The free-tier endpoint is authoritative for which models the key may call.
-    The callable id carries a ``:free`` suffix; some allowance responses list the
-    models without it, so the suffix is added when missing.
-    """
+    """Return the callable free model id and its source."""
     candidates: list[str] = []
     seen: set[str] = set()
     for model in models:
@@ -102,8 +95,6 @@ def select_deepseek_free_model(models: list[str], configured: str = "") -> tuple
     if deepseek:
         preferred = [model for model in deepseek if "flash" in model.lower()]
         return (preferred or deepseek)[0], "allowance"
-    # Only DeepSeek is used. Switching to another provider's free model would be
-    # a silent provider change, which is not allowed.
     return None, "none"
 
 
@@ -185,7 +176,6 @@ class AllowanceService:
         )
 
     def _keep(self, exc: AllowanceError) -> AllowanceInfo:
-        # Transient outage: preserve the last good reading when one exists.
         if self._cached is not None and self._cached.available:
             kept = self._cached
             kept.error = f"refresh sementara gagal: {exc}"

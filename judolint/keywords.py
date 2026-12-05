@@ -1,8 +1,4 @@
-"""Deterministic keyword data and search-query generation.
-
-Query generation never calls an AI provider. The keyword groups below feed both
-the query generator and the rule-based indicator matcher.
-"""
+"""Keyword data and deterministic search-query generation."""
 
 from __future__ import annotations
 
@@ -56,8 +52,6 @@ TRANSACTION_TERMS = [
     "jackpot harian",
 ]
 
-# Curated contextual queries. Numeric tokens are always paired with a stronger
-# contextual term; numeric patterns alone are weak signals.
 CURATED_QUERIES = [
     ('"333" "slot gacor"', "numeric_slang"),
     ('"999" "maxwin"', "numeric_slang"),
@@ -71,7 +65,6 @@ CURATED_QUERIES = [
     ('"maxwin" "deposit pulsa"', "numeric_transaction"),
 ]
 
-# Keyword groups used by the rule engine.
 DIRECT_INDICATORS = set(DIRECT_TERMS)
 SLANG_INDICATORS = set(SLANG_TERMS)
 TRANSACTION_INDICATORS = set(TRANSACTION_TERMS)

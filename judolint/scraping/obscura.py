@@ -1,10 +1,4 @@
-"""Obscura browser rendering through the Chrome DevTools Protocol.
-
-Obscura exposes a CDP endpoint that Playwright connects to with
-``connectOverCDP``. Rendering is optional: when the endpoint is unreachable the
-scraper falls back to static HTTP fetching. Subresource requests are validated
-against the same SSRF policy as navigation.
-"""
+"""JavaScript rendering through the Obscura CDP endpoint."""
 
 from __future__ import annotations
 

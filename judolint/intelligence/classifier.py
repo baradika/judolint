@@ -211,7 +211,6 @@ class Classifier:
             try:
                 ai_result = self._call_ai(model, candidate, page, rule)
             except AIRequestError as exc:
-                # A transient AI failure must not lose the deterministic result.
                 return self._persist(
                     candidate,
                     label=ClassificationLabel(rule.label),
@@ -282,7 +281,6 @@ class Classifier:
             data = _extract_json(response.content)
             parsed = AIClassification.model_validate(data)
         except Exception:
-            # Single bounded repair attempt. Never loop on malformed JSON.
             repair = self.ai_client.chat(
                 model, SYSTEM_PROMPT, "Return the same answer again as strict JSON only."
             )

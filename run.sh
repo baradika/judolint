@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Setup dan jalankan backend JUDOLINT dengan satu perintah.
-#
-#   ./run.sh            backend saja (paling cepat, langsung jalan)
-#   ./run.sh full       backend + SearXNG + Obscura
-#   ./run.sh down       hentikan semua service
-#   ./run.sh logs       lihat log backend
+# Pemakaian: ./run.sh [up|full|down|logs]
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -66,7 +61,6 @@ RECREATE_ARGS=()
 if [ "$COMMAND" = "full" ]; then
   create_searxng_config
   TOKEN="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets;print(secrets.token_hex(32))')"
-  # Token dipakai container Obscura dan backend. URL service diatur di compose.
   set_env OBSCURA_CDP_TOKEN "$TOKEN"
   PROFILE_ARGS=(--profile render --profile search)
   RECREATE_ARGS=(--force-recreate)

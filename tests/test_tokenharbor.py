@@ -91,7 +91,6 @@ def test_server_error_keeps_last_good(monkeypatch):
     service = service_with(handler)
     good = service.status(force=True)
     assert good.available
-    # Force refresh interval to bypass through a tiny allowance window.
     service.settings.allowance_refresh_seconds = 0
     kept = service.status(force=True)
     assert kept.available
@@ -139,7 +138,6 @@ def test_select_model_none():
 
 
 def test_select_model_without_free_suffix():
-    # The live free-tier endpoint may omit the :free suffix in the models array.
     models = ["deepseek-v4-flash", "mimo-v2.6-flash", "mimo-v2.5", "deepseek-v4.1-flash"]
     model, source = select_deepseek_free_model(models)
     assert model in {"deepseek-v4-flash:free", "deepseek-v4.1-flash:free"}

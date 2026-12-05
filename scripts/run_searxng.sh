@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Menjalankan SearXNG lokal lewat Docker untuk provider discovery sekunder.
-# Port host default 8888. Tambahkan format JSON agar API backend bisa memakainya.
 set -euo pipefail
 
 PORT="${SEARXNG_PORT:-8888}"

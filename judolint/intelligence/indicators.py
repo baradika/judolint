@@ -1,10 +1,4 @@
-"""Deterministic gambling-indicator extraction.
-
-This rule engine never classifies a page on keyword counts alone: a confirmed
-label requires an explicit wagering signal combined with deposit or withdrawal
-language. Numeric patterns are weak signals and never decide a label on their
-own. Anti-gambling and news pages are separated from operators.
-"""
+"""Rule-based gambling indicator extraction."""
 
 from __future__ import annotations
 
@@ -19,7 +13,6 @@ from ..keywords import (
     TRANSACTION_INDICATORS,
 )
 
-# Explicit wagering / money movement language. Required for a confirmed label.
 MONETARY_TERMS = {
     "deposit",
     "withdraw",

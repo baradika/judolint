@@ -5,14 +5,11 @@ services:
     env_file:
       - .env
     environment:
-      # Absolute paths inside the mounted volumes override the local .env values.
       DATABASE_URL: sqlite:////data/judolint.db
       EVIDENCE_DIR: /evidence
       OUTPUT_DIR: /output
       APP_HOST: 0.0.0.0
       APP_PORT: "8000"
-      # Nama service hanya valid di dalam network compose. Bila profil terkait
-      # tidak aktif, provider dilaporkan tidak tersedia karena reachability.
       OBSCURA_CDP_URL: ws://obscura:9222
       SEARXNG_BASE_URL: http://searxng:8080
     ports:
@@ -23,10 +20,6 @@ services:
       - ./evidence:/evidence
     restart: unless-stopped
 
-  # Profil "render": rendering JavaScript lewat Obscura.
-  # Jalankan dengan: docker compose --profile render up -d
-  # Wajib set OBSCURA_CDP_TOKEN (minimal 32 byte) dan
-  # OBSCURA_CDP_URL=ws://obscura:9222 di .env.
   obscura:
     image: h4ckf0r0day/obscura
     profiles: ["render"]
@@ -36,9 +29,6 @@ services:
       - "127.0.0.1:9222:9222"
     restart: unless-stopped
 
-  # Profil "search": SearXNG sebagai provider discovery sekunder.
-  # Jalankan dengan: docker compose --profile search up -d
-  # Lalu set SEARXNG_BASE_URL=http://127.0.0.1:8888 di .env.
   searxng:
     image: searxng/searxng
     profiles: ["search"]

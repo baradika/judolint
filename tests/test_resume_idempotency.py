@@ -56,7 +56,6 @@ def test_rerun_job_is_idempotent(session, settings):
     first_count = session.query(DiscoveredURL).count()
     assert first_count == 1
 
-    # Simulate a resume/retry that re-runs the same job.
     pipeline.run(job, control=lambda: None, progress=lambda message: None)
     session.commit()
     assert session.query(DiscoveredURL).count() == first_count

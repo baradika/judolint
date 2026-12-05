@@ -1,11 +1,4 @@
-"""Competition URL normalization and submission validation.
-
-The IMPHNEN rules record an entry by dropping the scheme, a leading ``www.``,
-domain case, the query string, the fragment, and a trailing slash, while
-keeping the path (case-sensitive) and distinct subdomains. Submission entries
-must be http or https, use no port, contain no credentials, be neither an IP
-address nor localhost, and be at most 300 characters.
-"""
+"""Competition URL normalization and submission validation."""
 
 from __future__ import annotations
 

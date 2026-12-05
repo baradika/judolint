@@ -1,12 +1,4 @@
-"""Live integration tests.
-
-These run only when real credentials or a running Obscura endpoint are present.
-Credentials are read from the local ``.env`` file (or the process environment),
-not from the unit-test fixtures, which deliberately force them empty.
-
-Run with: ``pytest -m live -q``. Skipped otherwise and never counted as
-passed mocks. Marked with ``live``.
-"""
+"""Live integration tests, run with pytest -m live."""
 
 from __future__ import annotations
 

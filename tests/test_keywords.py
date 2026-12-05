@@ -52,6 +52,5 @@ def test_max_queries_limit():
 
 
 def test_no_ai_dependency():
-    # Generation must not require any provider or network access.
     queries = generate_queries(QueryGenerationOptions(max_queries=20))
     assert all(q.text.strip() for q in queries)

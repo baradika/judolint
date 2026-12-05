@@ -16,24 +16,19 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./data/judolint.db"
 
-    # Directory roots for generated artifacts.
     evidence_dir: str = "./evidence"
     output_dir: str = "./output"
 
-    # Optional bearer token protecting mutating endpoints. Empty disables auth.
     api_auth_token: str = ""
 
-    # Comma separated list of allowed CORS origins. "*" allows all.
     cors_origins: str = "*"
 
-    # Discovery providers.
     tavily_api_key: str = ""
     tavily_search_depth: str = "basic"
     tavily_max_results: int = 10
     searxng_base_url: str = ""
     discovery_default_max_results: int = 10
 
-    # Token Harbor / DeepSeek.
     tokenharbor_base_url: str = "https://tokenharbor.ai/v1"
     tokenharbor_api_key: str = ""
     tokenharbor_model: str = ""
@@ -45,14 +40,12 @@ class Settings(BaseSettings):
     ai_request_timeout: int = 60
     ai_max_retries: int = 3
 
-    # Obscura browser rendering.
     obscura_binary: str = "obscura"
     obscura_cdp_url: str = "ws://127.0.0.1:9222"
     obscura_cdp_token: str = ""
     render_enabled: bool = True
     render_timeout: int = 25
 
-    # Scraper limits.
     max_pages_per_domain: int = 5
     max_crawl_depth: int = 1
     crawl_concurrency: int = 2
@@ -61,10 +54,8 @@ class Settings(BaseSettings):
     max_response_bytes: int = 2_000_000
     max_redirects: int = 5
 
-    # SSRF protection. Keep false in every deployment that faces a network.
     allow_private_network: bool = False
 
-    # Background worker.
     worker_enabled: bool = True
     worker_poll_seconds: float = 1.0
     recover_interrupted_jobs: bool = True

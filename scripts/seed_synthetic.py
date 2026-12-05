@@ -1,8 +1,4 @@
-"""Insert synthetic candidates into the configured database for manual API testing.
-
-Usage: ``python -m scripts.seed_synthetic``. Idempotent: re-running does not
-duplicate rows. All domains use the reserved ``.test`` TLD and are not real sites.
-"""
+"""Insert synthetic candidates for manual API testing."""
 
 from __future__ import annotations
 

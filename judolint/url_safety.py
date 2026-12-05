@@ -1,10 +1,4 @@
-"""SSRF protection for HTTP and browser navigation targets.
-
-Every outbound target, including each redirect hop, is validated before use.
-A host that resolves to a non-global address (loopback, private, link-local,
-reserved, multicast, unspecified, shared) is refused unless private access has
-been explicitly enabled for a trusted local deployment.
-"""
+"""SSRF protection for outbound HTTP and browser navigation."""
 
 from __future__ import annotations
 

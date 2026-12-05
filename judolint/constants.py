@@ -50,7 +50,6 @@ class EvidenceKind(StrEnum):
     SCREENSHOT = "screenshot"
 
 
-# Labels considered positive for the submission exporter unless a human overrides.
 POSITIVE_LABELS = {
     ClassificationLabel.HIGH_CONFIDENCE_GAMBLING,
     ClassificationLabel.PROBABLE_GAMBLING,

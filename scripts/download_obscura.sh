@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Download the Obscura browser binary for the current platform.
 set -euo pipefail
 
 ARCH="$(uname -m)"

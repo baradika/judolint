@@ -98,7 +98,6 @@ class Crawler:
         start_host = (urlsplit(start_url).hostname or "").lower()
 
         counter = 0
-        # heap entries: (-score, counter, depth, url)
         queue: list[tuple[int, int, int, str]] = [(-100, counter, 0, start_url)]
         visited: set[str] = set()
         pages: list[CrawlPage] = []
