@@ -1,54 +1,44 @@
 # JUDOLINT Backend
 
-Backend OSINT untuk penemuan, scraping, dan analisis situs yang diduga terkait
-perjudian online di Indonesia. Backend ini menyediakan REST API untuk frontend,
-job background yang persisten, penyimpanan evidence, peninjauan manusia, dan
-export daftar URL siap submit ke IMPHNEN.
+OSINT backend for discovering, scraping, and analyzing websites that look tied to
+online gambling in Indonesia. It exposes a REST API for the frontend and runs
+persistent background jobs for discovery, scraping, evidence storage, human
+review, and exporting a submission-ready list of URLs.
 
-## Kemampuan utama
+## What it does
 
-- Discovery lewat Tavily Search API dan SearXNG yang dapat dikonfigurasi.
-- Generator query deterministik dari kata kunci Indonesia dan Inggris. Tidak memakai token AI.
-- Normalisasi URL dan deduplikasi sesuai aturan kompetisi.
-- Scraper statis httpx dan BeautifulSoup4 dengan proteksi SSRF.
-- Rendering JavaScript lewat Obscura melalui CDP dan Playwright.
-- Ekstraksi indikator judi berbasis aturan.
-- Klasifikasi DeepSeek lewat Token Harbor dengan pemilihan model free dinamis dan cache.
-- Job background persisten: start, pause, resume, cancel, retry.
-- Peninjauan manusia untuk approve atau reject kandidat.
-- Export submission TXT, CSV, dan dossier evidence.
+- Discovery through the Tavily Search API and a configurable SearXNG instance.
+- Deterministic query generation from Indonesian and English keywords. No AI tokens used.
+- Competition-aware URL normalization and deduplication.
+- Static scraping with httpx and BeautifulSoup4, guarded by SSRF checks.
+- JavaScript rendering through Obscura over CDP and Playwright.
+- Rule-based gambling indicator extraction.
+- DeepSeek classification via Token Harbor, with dynamic free model selection and caching.
+- Persistent jobs: start, pause, resume, cancel, retry.
+- Human review to approve or reject candidates.
+- Submission export as TXT, CSV, and evidence dossiers.
 
-## Dokumentasi
+## Quick start
 
-- `docs/BACKEND_AUDIT.md` - audit kondisi awal workspace.
-- `docs/LOCAL_SETUP.md` - cara memasang dan menjalankan.
-- `docs/TESTING_GUIDE.md` - cara menguji alur utama dan skenario gagal.
-- `docs/FRONTEND_INTEGRATION.md` - kontrak API dan contoh integrasi frontend.
-- `docs/FRONTEND_GUIDE.md` - panduan kerja untuk agen yang membangun frontend.
-- `docs/API_REFERENCE.md` - ringkasan endpoint.
-- `IMPLEMENTATION_REPORT.md` - laporan implementasi akhir.
-
-## Mulai cepat
-
-Cara tercepat, tanpa memasang Python manual:
+Fastest path, no manual Python setup:
 
 ```bash
 ./run.sh
 ```
 
-Perintah itu membuat `.env` bila belum ada, membangun image, menjalankan backend
-di `http://127.0.0.1:8000`, dan menunggu sampai siap. Ini satu repo monorepo:
-backend di akar, frontend di folder `frontend/`.
+That creates `.env` if missing, builds the image, starts the backend on
+`http://127.0.0.1:8000`, and waits until it is up. This is a single monorepo:
+the backend lives at the root, the frontend goes in `frontend/`.
 
-Varian lain:
+Other modes:
 
 ```bash
 ./run.sh full     # backend + SearXNG + Obscura
-./run.sh logs     # lihat log backend
-./run.sh down     # hentikan semua service
+./run.sh logs     # follow backend logs
+./run.sh down     # stop everything
 ```
 
-Alternatif tanpa Docker (butuh Python 3.11+):
+Without Docker (Python 3.11+):
 
 ```bash
 python3 -m venv .venv
@@ -58,15 +48,33 @@ cp .env.example .env
 .venv/bin/uvicorn judolint.main:app --host 127.0.0.1 --port 8000
 ```
 
-Buka `http://127.0.0.1:8000/docs` untuk Swagger UI, dan `http://127.0.0.1:8000/health` untuk health check.
+Swagger UI is at `http://127.0.0.1:8000/docs`, health check at
+`http://127.0.0.1:8000/health`.
 
-Tanpa kredensial eksternal, backend tetap berjalan. Discovery akan melaporkan
-provider tidak tersedia, scraping dan export tetap bisa diuji dengan data sintetis,
-dan klasifikasi memakai aturan deterministik.
+The backend runs without external credentials. Discovery reports providers as
+unavailable, scraping and export still work with synthetic data, and
+classification falls back to the deterministic rules.
 
-## Batasan
+## Tests
 
-- DeepSeek hanya dipanggil ke model free yang terdaftar di allowance Token Harbor.
-- Tidak ada fallback otomatis ke model berbayar.
-- Tidak melakukan submit otomatis ke dashboard IMPHNEN.
-- Duplikat global antar tim tidak dapat diketahui dari sisi backend ini.
+```bash
+.venv/bin/python -m pytest -q            # unit, live tests excluded
+.venv/bin/python -m pytest -m live -q    # real integrations, needs .env
+```
+
+## Docs
+
+- `docs/BACKEND_AUDIT.md` - initial workspace audit.
+- `docs/LOCAL_SETUP.md` - install and run.
+- `docs/TESTING_GUIDE.md` - manual workflow and failure cases.
+- `docs/FRONTEND_INTEGRATION.md` - API contract and frontend examples.
+- `docs/FRONTEND_GUIDE.md` - working guide for the frontend agent.
+- `docs/API_REFERENCE.md` - endpoint and schema summary.
+- `IMPLEMENTATION_REPORT.md` - final implementation report.
+
+## Limits
+
+- DeepSeek is only called on free models listed by the Token Harbor allowance.
+- No automatic fallback to paid models.
+- No automatic submission to the IMPHNEN dashboard.
+- Global cross-team duplicates cannot be detected from this backend.
