@@ -24,6 +24,7 @@ export daftar URL siap submit ke IMPHNEN.
 - `docs/LOCAL_SETUP.md` - cara memasang dan menjalankan.
 - `docs/TESTING_GUIDE.md` - cara menguji alur utama dan skenario gagal.
 - `docs/FRONTEND_INTEGRATION.md` - kontrak API dan contoh integrasi frontend.
+- `docs/FRONTEND_GUIDE.md` - panduan kerja untuk agen yang membangun frontend.
 - `docs/API_REFERENCE.md` - ringkasan endpoint.
 - `IMPLEMENTATION_REPORT.md` - laporan implementasi akhir.
 

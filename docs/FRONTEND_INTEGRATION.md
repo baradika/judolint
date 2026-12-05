@@ -3,6 +3,8 @@
 Panduan integrasi frontend dengan backend JUDOLINT. Dokumen ini ditulis agar
 frontend bisa jalan tanpa membaca kode backend.
 
+Untuk panduan kerja dan saran pembangunan UI, lihat `docs/FRONTEND_GUIDE.md`.
+
 ## Koneksi
 
 - Base URL development: `http://127.0.0.1:8000`

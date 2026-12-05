@@ -161,6 +161,7 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/discovery/preview \
 
 ## Panduan Frontend
 
+- Panduan kerja agen frontend: `docs/FRONTEND_GUIDE.md`.
 - Kontrak API dan contoh integrasi: `docs/FRONTEND_INTEGRATION.md`.
 - Ringkasan endpoint dan skema: `docs/API_REFERENCE.md`.
 - Swagger: `/docs`.
